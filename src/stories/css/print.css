@@ -76,6 +76,7 @@
   .game__head,
   .person,
   .line,
+  .shot,
   .entry,
   .sources li {
     break-inside: avoid;
@@ -89,9 +90,32 @@
   .viewer__board {
     display: none;
   }
-  .viewer,
+  .viewer:not(.viewer--game),
+  .viewer__play,
   .viewer__side {
     display: block;
+  }
+  .diagram {
+    --light: #fff;
+    --dark: #d9c9ac;
+    border-width: 0.6pt !important;
+  }
+  .diagram .black {
+    --detail: #fff;
+    stroke: none;
+  }
+  .shots,
+  .shots--5,
+  .shots--6,
+  .steps .shots {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5mm 6mm;
+  }
+  .shot p {
+    margin-top: 2mm;
+  }
+  .steps {
+    margin-top: 10mm;
   }
   .opener figure {
     width: auto;
@@ -105,10 +129,6 @@
   }
   .score {
     line-height: 1.6;
-  }
-  .score .remark {
-    display: block;
-    color: var(--ink);
   }
   .move,
   .move[aria-current] {

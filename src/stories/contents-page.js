@@ -35,7 +35,7 @@ ${view(story, index)}
 
 export function contentsPage(stories, site) {
   const number = COUNT[stories.length] || stories.length;
-  const description = `${MOTTO}: where the great chess openings come from, who shaped them, and the famous games to play through on a 3D board.`;
+  const description = `${MOTTO}: where the great chess openings come from, who shaped them, and the famous games to play through on the board.`;
   const path = 'stories/';
   return document(
     {

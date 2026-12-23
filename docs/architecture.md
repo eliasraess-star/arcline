@@ -64,7 +64,9 @@ What a path looks like is decided in one place, `meaning.js`. The key in the car
 
 Each story is a file in `content/stories/`: text, people, variations, games, photographs and sources, no markup. `model.js` reads it and stops the build if a move is illegal or a source is missing. `tools/build-stories.js` writes one HTML page per story, a contents page and the sitemap, so everything can be read without JavaScript.
 
-The boards on these pages are the ones from `src/board/`. `viewers.js` creates a single one and moves it to the game somebody is looking at; until then a printed diagram stands there.
+The games are played on the flat board from `src/board/board2d.js`. `viewers.js` creates a single one and moves it to the game somebody is looking at; until then a diagram stands there. The arrow keys move the pieces of the board on the screen.
+
+The pictures of moves are drawn by the build: `shot()` in `line.js` works out the position and the way of the piece, `diagram.js` turns it into SVG. The first moves, the variations and the `moments` of every game get theirs without any extra work.
 
 After adding a story or a photograph, run `node tools/build-story-pictures.js`. It makes the link previews and the light copies of the photographs.
 

@@ -1,10 +1,10 @@
 /* The boards: a dark plate like a full-page photograph, its controls and the moves beside it. */
 
-/* --- Diagrams. Colours as printed; on the plate as on the wooden board --- */
+/* --- Diagrams, in the colours of the flat board --- */
 .diagram {
-  --light: var(--paper);
-  --dark: #d3c0a0;
-  --line: var(--ink);
+  --light: #d9be92;
+  --dark: #6b4731;
+  --line: #120d09;
   width: 100%;
   height: auto;
   aspect-ratio: 1;
@@ -23,11 +23,27 @@
 }
 .diagram .white {
   --detail: var(--line);
-  fill: #fffaf0;
+  fill: var(--paper);
 }
 .diagram .black {
-  --detail: var(--paper);
-  fill: var(--ink);
+  --detail: #c8a46a;
+  fill: #1c1512;
+  stroke: #c8a46a;
+  stroke-width: 1.4;
+}
+.diagram__path,
+.diagram__glow {
+  fill: none;
+  stroke: #ff5c35;
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+.diagram__glow {
+  stroke-width: 34;
+  opacity: 0.28;
+}
+circle.diagram__path {
+  stroke-width: 5;
 }
 .lines {
   fill: none;
@@ -95,7 +111,11 @@
 }
 
 /* --- Plate --- */
-.viewer {
+.viewer--game {
+  display: block;
+}
+.viewer:not(.viewer--game),
+.viewer__play {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   column-gap: var(--gap);
@@ -107,40 +127,28 @@
 .viewer__board {
   position: sticky;
   top: max(16px, calc(50vh - 26vw));
-  grid-column: 1 / 9;
+  grid-column: 1 / 8;
 }
 .viewer__side {
-  grid-column: 9 / -1;
+  grid-column: 8 / -1;
 }
 .plate {
   position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 7 / 6; /* the board with captured pieces on both sides */
   max-height: 86vh;
   width: 100%;
   background: radial-gradient(120% 90% at 55% 35%, #2a1c14, #120d09 62%, #0a0705);
 }
 .plate .diagram {
-  --light: #d3b88c;
-  --dark: #5b3a26;
-  --line: #120d09;
   width: auto;
-  height: 80%;
+  height: 84%;
   max-width: 88%;
   outline: 1px solid rgba(200, 164, 106, 0.5);
   outline-offset: 5px;
   transition: opacity 0.5s ease;
-}
-.plate .diagram .white {
-  fill: var(--paper);
-}
-.plate .diagram .black {
-  --detail: #c8a46a;
-  fill: #1c1512;
-  stroke: #c8a46a;
-  stroke-width: 1.4;
 }
 .plate .diagram.is-turned,
 .plate .diagram.is-turned use {
@@ -215,7 +223,7 @@
 .bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 26px;
+  gap: 0 14px;
   border-bottom: 1px solid var(--rule);
   font: 500 0.875rem/1 var(--sans);
 }
@@ -225,8 +233,20 @@
   gap: 5px;
   min-height: 48px;
 }
+.bar {
+  align-items: center;
+}
+.bar .bar__arrow {
+  justify-content: center;
+  width: 44px;
+}
+.bar .bar__arrow svg {
+  width: 20px;
+  height: 20px;
+}
 .bar button[data-do='play'] {
-  min-width: 2.8em;
+  justify-content: center;
+  min-width: 3.4em;
 }
 .bar button[aria-disabled='true'] {
   color: #9a8a76;
@@ -273,23 +293,6 @@
 .score__no {
   margin-right: 0.12em;
   color: var(--soft);
-}
-.score .remark {
-  display: block;
-  margin: 6px 0 10px;
-  padding-left: 1.2em;
-  color: var(--soft);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-  white-space: normal;
-}
-.remark b {
-  color: var(--ink);
-  font-weight: 400;
-  font-style: italic;
-}
-.is-live .remark {
-  display: none;
 }
 .move {
   position: relative;
@@ -354,8 +357,58 @@
   text-underline-offset: 0.3em;
 }
 
+/* --- Pictures of moves --- */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px var(--gap);
+}
+.shots--5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+.shots--6 {
+  grid-template-columns: repeat(6, 1fr);
+}
+.viewer__shots {
+  margin-top: clamp(32px, 4vw, 56px);
+}
+.shot .diagram,
+.shot__board .diagram,
+.opener__photo .diagram,
+.print .diagram,
+.entry__view .diagram {
+  display: block;
+  box-sizing: border-box;
+  border: clamp(4px, 0.5vw, 7px) solid #3f281c;
+}
+.shot__board {
+  display: block;
+}
+.shot__board:focus-visible {
+  outline-offset: 3px;
+}
+.shot p {
+  margin-top: 12px;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.shot b {
+  display: block;
+  font: italic 400 1.5rem/1.2 var(--serif);
+}
+.steps {
+  margin-top: clamp(72px, 9vw, 144px);
+}
+.steps h2 {
+  margin-bottom: 28px;
+}
+
 /* --- Variations --- */
 .line {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  column-gap: 20px;
+  align-items: start;
   padding: 20px 0 22px;
   border-top: 1px solid var(--rule);
 }
@@ -372,7 +425,7 @@
   font-size: 1rem;
   line-height: 28px;
 }
-.line > p {
+.line__text > p {
   margin-top: 8px;
   font-size: 1.0625rem;
   line-height: 1.45;
@@ -384,18 +437,16 @@
 }
 
 @media (max-width: 1100px) {
-  .viewer__board {
-    grid-column: 1 / 8;
+  .line {
+    grid-template-columns: 96px 1fr;
   }
-  .viewer__side {
-    grid-column: 8 / -1;
-  }
-  .plate {
-    aspect-ratio: 1;
+  .shots {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 @media (max-width: 760px) {
-  .viewer {
+  .viewer:not(.viewer--game),
+  .viewer__play {
     display: block;
   }
   .viewer__board {
@@ -405,7 +456,7 @@
     width: auto;
     max-height: none;
     margin: 0 calc(-1 * var(--edge));
-    aspect-ratio: 1 / 1.04;
+    aspect-ratio: 1 / 1.14;
   }
   .plate .diagram {
     width: 88%;
@@ -421,11 +472,36 @@
   .game__text {
     grid-column: 1 / -1;
   }
+  .shots {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .shot {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    column-gap: 18px;
+    align-items: start;
+  }
+  .shot p {
+    margin-top: 0;
+  }
+  .steps .shots {
+    grid-template-columns: 1fr 1fr;
+  }
+  .steps .shot {
+    display: block;
+  }
+  .steps .shot p {
+    margin-top: 8px;
+  }
   .game__text {
     padding-top: 18px;
   }
   .bar {
-    gap: 0 clamp(12px, 5vw, 24px);
+    gap: 0 clamp(2px, 1.4vw, 12px);
+  }
+  .bar .bar__arrow {
+    width: 40px;
   }
   .move {
     padding: 0 0.24em;

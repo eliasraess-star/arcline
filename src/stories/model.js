@@ -1,7 +1,9 @@
 /** Checks a story from content/stories/ and works out everything the pages need to know about it. */
 import { webLink } from './html.js';
-import { moveLabel, placement, readLine, replay, shared } from './line.js';
+import { placement, readLine, replay, shared, shot } from './line.js';
 import { plain } from './prose.js';
+
+const FEWEST = 4; // pictures of the first moves
 
 const need = (story, fields) => {
   for (const field of fields) {
@@ -36,13 +38,21 @@ function readGame(story, game, index) {
     arrives,
     placement: placement(line, start),
     result: game.result.replace(/-/g, '–').replace(/1\/2/g, '½'),
-    moments: moments.map((moment) => ({ ...moment, label: moveLabel(line, moment.ply) })),
+    moments: moments.map((moment) => ({ ...moment, ...shot(line, moment.ply) })),
   };
 }
 
 function readVariation(story, variation, index) {
   const line = readLine(variation.moves);
-  return { ...variation, id: `line-${index + 1}`, line, from: shared(line, story.line) };
+  const from = shared(line, story.line);
+  return { ...variation, id: `line-${index + 1}`, line, from, shot: shot(line, line.length) };
+}
+
+/** The first moves, one picture each. A very short opening goes on with one of its variations. */
+function firstMoves({ line, variations }) {
+  const longer = variations.find((each) => each.from === line.length && each.line.length >= FEWEST);
+  const shown = line.length < FEWEST && longer ? longer.line.slice(0, FEWEST) : line;
+  return shown.map((_, i) => ({ ...shot(shown, i + 1), so: shown.slice(0, i + 1) }));
 }
 
 /** Raw content → story with lines, positions, photos by id and a sortable year. */
@@ -56,6 +66,7 @@ export function readStory(data) {
   );
   story.placement = placement(story.line, story.line.length);
   story.variations = (data.variations || []).map((v, i) => readVariation(story, v, i));
+  story.steps = firstMoves(story);
   story.games = (data.games || []).map((g, i) => readGame(story, g, i));
   story.people = data.people || [];
   // The large photograph: one that does not stand beside a person further down, if there is one

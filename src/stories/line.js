@@ -22,6 +22,18 @@ export const placement = (line, ply) => replay(line, ply).fen().split(' ')[0];
 export const moveLabel = (line, ply) =>
   `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'}\u00a0${line[ply - 1]}`;
 
+/** What a picture of a move shows: the position after it, and the way the piece has come. */
+export function shot(line, ply) {
+  const game = replay(line, ply);
+  const { from, to } = game.history({ verbose: true })[ply - 1];
+  return {
+    ply,
+    label: moveLabel(line, ply),
+    placement: game.fen().split(' ')[0],
+    move: { from, to },
+  };
+}
+
 /** '1. e4 e5 2. Nf3', number and move never apart. */
 export const lineText = (line) =>
   line.map((san, i) => (i % 2 ? san : `${i / 2 + 1}.\u00a0${san}`)).join(' ');

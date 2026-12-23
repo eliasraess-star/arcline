@@ -202,7 +202,7 @@ await check('contents page, and nothing sticks out on small screens', async () =
   await tab.finish();
 });
 
-await check('a whole game on the 3D board, with buttons and keys', async () => {
+await check('a whole game on the flat board, with buttons and keys', async () => {
   const tab = await visit(page, { width: 1100, height: 760, reduced: true });
   const viewer = tab.page.locator('.viewer--game').first();
   const line = told.games[0].line;
@@ -246,6 +246,15 @@ await check('a whole game on the 3D board, with buttons and keys', async () => {
 
   await tab.page.keyboard.press('ArrowLeft');
   assert.equal(await at(), line.length - 1);
+  await tab.page.evaluate(() => document.activeElement.blur());
+  await tab.page.keyboard.press('ArrowLeft');
+  assert.equal(await at(), line.length - 2, 'the keys need no click on the board');
+  await tab.page.keyboard.press('ArrowRight');
+  assert.equal(await at(), line.length - 1);
+  await viewer.locator('[data-do="start"]').click();
+  assert.equal(await viewer.locator('.move[aria-current]').count(), 0);
+  await viewer.locator('[data-do="end"]').click();
+  assert.equal(await at(), line.length);
   assert.equal(await tab.page.evaluate(() => scrollY), top, 'the page jumped');
   await tab.page.locator('.viewer--game canvas').hover();
   await tab.page.mouse.wheel(0, 300);
@@ -253,7 +262,32 @@ await check('a whole game on the 3D board, with buttons and keys', async () => {
   await tab.finish();
 });
 
-await check('variations, and no WebGL', async () => {
+await check('every move has its picture, and a click plays it', async () => {
+  for (const { slug, steps, variations, games } of stories) {
+    const text = read(`stories/${slug}/index.html`);
+    const moments = games.reduce((sum, game) => sum + game.moments.length, 0);
+    assert.ok(steps.length >= 4, `${slug}: pictures of the first moves`);
+    assert.equal(count(text, /class="diagram__glow"/g), steps.length + variations.length + moments);
+  }
+  const tab = await visit(page, { width: 1100, height: 760, reduced: true });
+  const shot = tab.page.locator('.viewer--game [data-shot]').nth(1);
+  await shot.scrollIntoViewIfNeeded();
+  await until(tab.page, () => document.querySelector('.viewer--game.is-live'));
+  await shot.click();
+  const { ply } = told.games[0].moments[1];
+  await until(tab.page, ([css, to]) => document.querySelector(css)?.dataset.ply === to, [
+    here,
+    `${ply}`,
+  ]);
+  assert.ok(
+    await tab.page.evaluate(
+      () => document.querySelector('.viewer--game .plate').getBoundingClientRect().top > -50,
+    ),
+  );
+  await tab.finish();
+});
+
+await check('variations on a phone', async () => {
   const tab = await visit(page, { width: 390, height: 800, mobile: true, three: false });
   const line = tab.page.locator('.line').last();
   await line.scrollIntoViewIfNeeded();

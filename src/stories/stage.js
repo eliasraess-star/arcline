@@ -1,13 +1,13 @@
 /**
  * The one board of a page. Several boards can be on a story page, but only one of them is
  * alive: it moves to the plate that is being read, the others show a printed diagram.
- * Without WebGL the 2D board takes over, and without that the diagram itself keeps playing.
+ * It is the flat board of Arcline. Where even that fails, the diagram itself keeps playing.
  */
 import { Chess } from 'chess.js';
+import { chosenDesign } from '../app/which-board.js';
 
 const PHONE = '(max-width: 760px)';
 const IDLE = 20000; // ms without a plate in sight before the board is given up
-const FULL_ROW = 8;
 
 const painted = () =>
   new Promise((done) => {
@@ -21,18 +21,6 @@ const element = (name) => {
   return box;
 };
 
-async function createBoard(options, flat) {
-  if (!flat) {
-    try {
-      return (await import('../board/board3d.js')).createBoard(options);
-    } catch (error) {
-      options.container.replaceChildren();
-      if (error.code !== 'webgl') console.warn(error);
-    }
-  }
-  return (await import('../board/board2d.js')).createBoard(options);
-}
-
 export function createStage({ reduced }) {
   const box = element('stage');
   const container = element('stage__board');
@@ -45,7 +33,6 @@ export function createStage({ reduced }) {
   let owner = null;
   let loading = null;
   let failed = false;
-  let flat = false;
   let ways = [];
   let sound = null;
   let leaving = 0;
@@ -62,14 +49,9 @@ export function createStage({ reduced }) {
   }
 
   async function load() {
-    const made = await createBoard({ container, signs, reduced, mobile: phone.matches }, flat);
-    board = made;
-    board.onLost = () => {
-      const last = owner;
-      flat = true;
-      close();
-      if (last) stage.claim(last);
-    };
+    const { createBoard } = await import('../board/board2d.js');
+    const design = chosenDesign();
+    board = createBoard({ container, signs, reduced, mobile: phone.matches, design });
     routes = board.routes({
       signs,
       reduced,
@@ -92,17 +74,7 @@ export function createStage({ reduced }) {
     const { line, ply, turned } = owner.position();
     routes.clear();
     board.pieces.sync(line, ply, Chess);
-    board.scene.touchShadows();
     board.scene.face(turned ? 'b' : 'w');
-    makeRoom(owner.game());
-  }
-
-  /** Space beside the board for one or two rows of captured pieces. */
-  function makeRoom(game) {
-    const lost = { w: 0, b: 0 };
-    for (const move of game.history({ verbose: true })) if (move.captured) lost[move.color]++;
-    const most = Math.max(lost.w, lost.b);
-    board.scene.setRoom(most > FULL_ROW ? 1.75 : most ? 1.05 : 0);
   }
 
   function close() {
@@ -179,7 +151,6 @@ export function createStage({ reduced }) {
     place,
 
     move(move, game, back) {
-      makeRoom(game);
       const check = back || !game.in_check() ? '' : game.in_checkmate() ? 'mate' : 'check';
       const onLand = () => sound && sound.move(move, check, back);
       board.scene.poke();

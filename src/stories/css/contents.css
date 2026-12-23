@@ -89,10 +89,6 @@
   margin-top: 8px;
   overflow: hidden;
 }
-.entry__view .diagram {
-  display: block;
-  border: 1px solid var(--ink);
-}
 .entry__view img {
   aspect-ratio: 4 / 5;
   object-fit: cover;

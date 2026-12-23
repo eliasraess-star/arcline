@@ -10,14 +10,16 @@ const LONGEST = 8000;
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
-export function createViewer(element, stage) {
+export function createViewer(element, stage, { reduced }) {
   const find = (name) => element.querySelector(name);
   const button = (name) => find(`[data-bar] [data-do="${name}"]`);
   const plate = find('[data-plate]');
   const still = plate.querySelector('svg');
   const panel = find('[data-remark]');
   const isGame = element.matches('.viewer--game');
-  const lines = [...element.querySelectorAll('[data-line]')].map(readScore);
+  const lines = [...element.querySelectorAll('[data-line]')].map((line) =>
+    readScore(line, element),
+  );
   const start = Number(element.dataset.start);
   const tell = panel && createPanel(panel, { start, begin: element.dataset.begin });
 
@@ -39,8 +41,11 @@ export function createViewer(element, stage) {
   function refresh() {
     for (const line of lines) line.mark(ply, picked && line === current);
     still.innerHTML = drawing(game.fen().split(' ')[0]);
-    button('back').setAttribute('aria-disabled', String(ply === 0));
-    button('forward').setAttribute('aria-disabled', String(ply === current.moves.length));
+    for (const name of ['start', 'back']) {
+      button(name).setAttribute('aria-disabled', String(ply === 0));
+    }
+    const over = String(ply === current.moves.length);
+    for (const name of ['forward', 'end']) button(name).setAttribute('aria-disabled', over);
     if (isGame) {
       const link = find('[data-open]');
       link.href = link.getAttribute('href').split('#')[0] + boardLink(current.moves, ply);
@@ -137,6 +142,14 @@ export function createViewer(element, stage) {
 
   /* --- Hands on it --- */
   const actions = {
+    start() {
+      pause();
+      jump(0);
+    },
+    end() {
+      pause();
+      jump(current.moves.length);
+    },
     back() {
       pause();
       if (ply > 0) step(-1);
@@ -164,7 +177,25 @@ export function createViewer(element, stage) {
       }
     },
   };
+  /** Brings the board into view and plays one move of the game on it. */
+  async function recall(to) {
+    pause();
+    element.focus({ preventScroll: true });
+    plate.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    await stage.claim(viewer);
+    jump(to - 1);
+    const mine = turn;
+    await wait(PAUSE);
+    if (mine === turn) step(1);
+  }
   element.addEventListener('click', (event) => {
+    const shot = event.target.closest('[data-shot]');
+    if (shot && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      if (isGame) return void recall(Number(shot.dataset.shot));
+      stage.claim(viewer);
+      return void actions.pick(lines.find((each) => each.element.contains(shot)));
+    }
     const target = event.target.closest('button');
     if (!target || target.closest('.stage')) return;
     stage.claim(viewer);
@@ -198,6 +229,11 @@ export function createViewer(element, stage) {
     element,
     plate,
     pause,
+    /** One move back or forward, for the arrow keys. */
+    go(way) {
+      stage.claim(viewer);
+      actions[way]();
+    },
     position: () => ({ line: current.moves, ply, turned }),
     game: () => game,
     /** The board is here and shows the position. */

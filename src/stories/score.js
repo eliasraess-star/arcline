@@ -12,8 +12,8 @@ const paragraph = (name, text) => {
   return p;
 };
 
-/** One line of moves: its buttons by ply, its remarks by ply. */
-export function readScore(element) {
+/** One line of moves: its buttons by ply, and its remarks by ply from anywhere in the viewer. */
+export function readScore(element, viewer) {
   const plies = new Map();
   for (const span of element.querySelectorAll('[data-ply]')) {
     const button = document.createElement('button');
@@ -26,7 +26,7 @@ export function readScore(element) {
     plies.set(Number(span.dataset.ply), button);
   }
   const remarks = new Map();
-  for (const item of element.querySelectorAll('[data-moment]')) {
+  for (const item of viewer.querySelectorAll('[data-moment]')) {
     const ply = Number(item.dataset.moment);
     remarks.set(ply, item);
     plies.get(ply)?.classList.add('move--remark');
@@ -62,7 +62,7 @@ export function createPanel(panel, { start, begin }) {
   }
   function remark(item) {
     const text = document.createElement('p');
-    text.append(...[...item.childNodes].map((node) => node.cloneNode(true)));
+    text.append(...[...item.querySelector('p').childNodes].map((node) => node.cloneNode(true)));
     text.querySelector('b')?.remove();
     text.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
     return [paragraph('moment__move', item.dataset.label), text];

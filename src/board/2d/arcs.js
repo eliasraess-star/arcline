@@ -1,8 +1,8 @@
 /** Paths on the flat board: glowing curves with a ring on the target square. */
 import { INK } from '../colours.js';
 import { placeOf } from '../maths.js';
+import { bend } from './curve.js';
 
-const BULGE = 0.15; // of the length
 const SEGMENTS = 40;
 const DOT_GAP = 0.2; // squares
 const RING = { free: 0.287, taken: 0.436, width: 0.03 };
@@ -11,20 +11,13 @@ const circle = (g, { x, y }, r) => {
   g.arc(x, y, r, 0, Math.PI * 2);
 };
 
-/** The curve leans away from the middle of the board, so neighbours do not cross. */
 function curveOf(route) {
-  const a = placeOf(route.from);
-  const b = placeOf(route.to);
-  const dx = b.x - a.x;
-  const dz = b.z - a.z;
-  const outwards = dz * (a.x + b.x) >= 0 ? 1 : -1;
-  const cx = (a.x + b.x) / 2 + dz * BULGE * outwards;
-  const cz = (a.z + b.z) / 2 - dx * BULGE * outwards;
+  const [a, c, b] = bend(route);
   return (t) => {
     const u = 1 - t;
     return {
-      x: u * u * a.x + 2 * u * t * cx + t * t * b.x,
-      z: u * u * a.z + 2 * u * t * cz + t * t * b.z,
+      x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
+      z: u * u * a.z + 2 * u * t * c.z + t * t * b.z,
     };
   };
 }

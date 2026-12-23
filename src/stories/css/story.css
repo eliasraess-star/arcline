@@ -92,6 +92,7 @@ figcaption {
   grid-column: 1 / 5;
 }
 .chapter h2,
+.steps h2,
 .spread h2,
 .own h2 {
   font: italic 400 clamp(1.875rem, 3vw, 2.75rem) / 1.04 var(--display);
@@ -167,10 +168,6 @@ figcaption {
 .print {
   width: min(100%, 272px);
   margin-top: 34px;
-}
-.print .diagram,
-.opener__photo .diagram {
-  border: 1px solid var(--ink);
 }
 
 /* --- People --- */
@@ -380,9 +377,6 @@ ol.sources li::before {
   }
   .prose--first > p:first-child::first-letter {
     font-size: 6.3em;
-  }
-  .opener__photo .diagram {
-    border-width: 1px 0;
   }
   .print {
     width: min(100%, 300px);

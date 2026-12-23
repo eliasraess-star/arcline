@@ -1,5 +1,5 @@
 /** /stories/<slug>/: the page of one opening. */
-import { gameBlock, variationsBlock } from './board-block.js';
+import { gameBlock, stepsBlock, variationsBlock } from './board-block.js';
 import { diagram } from './diagram.js';
 import { template, markup } from './html.js';
 import { boardLink, lineText, moveLabel } from './line.js';
@@ -65,6 +65,11 @@ ${body.map((text) => template`<p>${text}</p>\n`)}</div>
 ${photo && figure(photo, { notes, sizes: '(max-width: 760px) 100vw, 1100px', name: 'plate-photo' })}
 </section>`;
 }
+
+const steps = (story) => template`<section class="steps" aria-labelledby="steps">
+<h2 id="steps">Move by move</h2>
+${stepsBlock(story)}
+</section>`;
 
 const people = (
   story,
@@ -186,9 +191,10 @@ export function storyPage(story, next, site) {
   const parts = [];
   const tell = (id) => {
     for (const section of story.sections.filter((s) => s.id === id)) {
-      parts.push(chapter(section, { notes, story, photo: free.shift(), first: !parts.length }));
+      parts.push(chapter(section, { notes, story, photo: free.shift(), first: id === 'origin' }));
     }
   };
+  parts.push(steps(story));
   tell('origin');
   tell('name');
   if (story.people.length) parts.push(people(story, notes, photoOf));
