@@ -1,0 +1,145 @@
+/* The contents page: title, then one line per opening with its year in the margin. */
+.cover {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gap);
+  padding-top: clamp(56px, 7.4vw, 116px);
+}
+.cover__title {
+  grid-column: 1 / -1;
+  font: italic 400 clamp(3.1rem, 14.6vw, 13.75rem) / 0.86 var(--display);
+  letter-spacing: -0.035em;
+  margin-left: -0.03em;
+}
+/* The ribbon hangs like a bookmark beside the motto */
+.cover .ribbon {
+  grid-column: 1 / 4;
+  width: clamp(44px, 5.4vw, 76px);
+  height: auto;
+  margin-top: clamp(28px, 4.4vw, 64px);
+  color: #ff5b35;
+}
+.cover__motto {
+  grid-column: 4 / 9;
+  margin-top: clamp(28px, 4.4vw, 64px);
+  font: italic 400 clamp(1.625rem, 3vw, 2.625rem) / 1.12 var(--display);
+}
+.cover__text {
+  grid-column: 9 / -1;
+  align-self: end;
+  color: var(--soft);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.entries {
+  margin-top: clamp(56px, 7vw, 108px);
+  border-top: 1px solid var(--ink);
+}
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gap);
+  padding: 26px 0 30px;
+  border-bottom: 1px solid var(--rule);
+}
+.entry__year {
+  grid-column: 1 / 4;
+  padding-top: 0.62em;
+  color: var(--soft);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.entry__text {
+  grid-column: 4 / 11;
+}
+.entry__name {
+  font: italic 400 clamp(2.125rem, 4.6vw, 4rem) / 1 var(--display);
+  letter-spacing: -0.02em;
+}
+.entry__name a {
+  text-decoration: none;
+}
+.entry__name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.entry__name a:focus-visible {
+  outline: 0;
+}
+.entry__name a:focus-visible::after {
+  outline: 2px solid var(--ink);
+  outline-offset: -1px;
+}
+.entry__tagline {
+  max-width: 34em;
+  margin-top: 12px;
+  font-size: 1.1875rem;
+  line-height: 1.42;
+}
+.entry__moves {
+  margin-top: 12px;
+  color: var(--soft);
+  font: 400 0.8125rem/1.5 var(--sans);
+}
+.entry__photo {
+  grid-column: 11 / -1;
+  align-self: start;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.entry__photo img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 25%;
+  filter: grayscale(1);
+  mix-blend-mode: multiply;
+  transition: transform 0.9s var(--ease);
+}
+@media (hover: hover) {
+  .entry:hover .entry__name a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: currentcolor;
+    text-underline-offset: 0.12em;
+  }
+  .entry:hover .entry__photo img {
+    transform: scale(1.035);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry__photo img {
+    transition: none;
+  }
+}
+@media (max-width: 760px) {
+  .cover__motto,
+  .cover__text {
+    grid-column: 1 / -1;
+  }
+  .cover__text {
+    margin-top: 18px;
+  }
+  .entry {
+    grid-template-columns: 1fr 84px;
+    column-gap: 18px;
+    padding: 20px 0 24px;
+  }
+  .entry__year {
+    grid-column: 1 / -1;
+    padding: 0 0 6px;
+    font-size: 1rem;
+  }
+  .entry__text {
+    grid-column: 1;
+  }
+  .entry__tagline {
+    margin-top: 8px;
+    font-size: 1.0625rem;
+  }
+  .entry__photo {
+    grid-column: 2;
+    margin-top: 4px;
+  }
+}

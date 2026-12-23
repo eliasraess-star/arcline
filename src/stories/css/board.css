@@ -1,0 +1,455 @@
+/* The boards: a dark plate like a full-page photograph, its controls and the moves beside it. */
+
+/* --- Diagrams. Colours as printed; on the plate as on the wooden board --- */
+.diagram {
+  --light: var(--paper);
+  --dark: #d3c0a0;
+  --line: var(--ink);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.diagram__light {
+  fill: var(--light);
+}
+.diagram__dark {
+  fill: var(--dark);
+}
+.diagram use {
+  stroke: var(--line);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.diagram .white {
+  --detail: var(--line);
+  fill: #fffaf0;
+}
+.diagram .black {
+  --detail: var(--paper);
+  fill: var(--ink);
+}
+.lines {
+  fill: none;
+  stroke: var(--detail);
+  stroke-width: 2.4;
+}
+.dot {
+  fill: var(--detail);
+  stroke: none;
+}
+
+/* --- Headings above the boards --- */
+.spread,
+.games {
+  margin-top: clamp(96px, 12vw, 192px);
+}
+.spread h2 {
+  margin-bottom: 28px;
+}
+.games__head {
+  padding-top: 20px;
+  border-top: 1px solid var(--ink);
+  font: italic 400 1.375rem/1.2 var(--serif);
+}
+.game {
+  margin-top: clamp(40px, 5vw, 80px);
+}
+.game + .game {
+  margin-top: clamp(96px, 11vw, 176px);
+}
+.game__head {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gap);
+  margin-bottom: clamp(28px, 3.4vw, 52px);
+}
+.game__head h3 {
+  grid-column: 1 / 7;
+  font: italic 400 clamp(2.5rem, 5vw, 4.75rem) / 0.96 var(--display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.game__text {
+  grid-column: 7 / -1;
+  padding-top: 0.4em;
+}
+.game__players {
+  font: italic 400 1.5rem/1.25 var(--serif);
+}
+.game__players span {
+  display: inline-block;
+}
+.game__result {
+  margin: 0 0.35em;
+  font-style: normal;
+  white-space: nowrap;
+}
+.game__place {
+  margin-top: 4px;
+  color: var(--soft);
+  font: 400 0.8125rem/1.45 var(--sans);
+}
+.game__place + p {
+  margin-top: 18px;
+}
+
+/* --- Plate --- */
+.viewer {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gap);
+  align-items: start;
+}
+.viewer:focus {
+  outline: none;
+}
+.viewer__board {
+  position: sticky;
+  top: max(16px, calc(50vh - 26vw));
+  grid-column: 1 / 9;
+}
+.viewer__side {
+  grid-column: 9 / -1;
+}
+.plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  max-height: 86vh;
+  width: 100%;
+  background: radial-gradient(120% 90% at 55% 35%, #2a1c14, #120d09 62%, #0a0705);
+}
+.plate .diagram {
+  --light: #d3b88c;
+  --dark: #5b3a26;
+  --line: #120d09;
+  width: auto;
+  height: 80%;
+  max-width: 88%;
+  outline: 1px solid rgba(200, 164, 106, 0.5);
+  outline-offset: 5px;
+  transition: opacity 0.5s ease;
+}
+.plate .diagram .white {
+  fill: var(--paper);
+}
+.plate .diagram .black {
+  --detail: #c8a46a;
+  fill: #1c1512;
+  stroke: #c8a46a;
+  stroke-width: 1.4;
+}
+.plate .diagram.is-turned,
+.plate .diagram.is-turned use {
+  transform: rotate(180deg);
+}
+.plate .diagram.is-turned use {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.plate.is-alive .diagram {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s ease,
+    visibility 0s 0.5s;
+}
+/* A hair of light along the edge while the board is on its way */
+.plate.is-waiting::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e9c98f, transparent);
+  animation: wait 1.8s ease-in-out infinite;
+}
+@keyframes wait {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.stage.is-shown {
+  opacity: 1;
+}
+.stage__board,
+.stage__signs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.stage__signs {
+  pointer-events: none;
+}
+/* Fingers that move up or down belong to the page, on every screen */
+.stage__board,
+.stage__board * {
+  touch-action: pan-y !important;
+}
+
+/* Labels of the paths: src/board/board.css. Here their names are always open */
+.stage .sign {
+  grid-template-columns: auto 1fr;
+}
+.stage .sign__name {
+  opacity: 1;
+}
+.stage .sign:focus-visible {
+  outline-color: var(--paper);
+}
+
+/* --- Controls --- */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  border-bottom: 1px solid var(--rule);
+  font: 500 0.875rem/1 var(--sans);
+}
+.bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 48px;
+}
+.bar button[data-do='play'] {
+  min-width: 2.8em;
+}
+.bar button[aria-disabled='true'] {
+  color: #9a8a76;
+  cursor: default;
+}
+.bar svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bar .bar__right {
+  margin-left: auto;
+}
+.bar [data-do='sound']::after {
+  content: 'off';
+  color: var(--soft);
+  font-weight: 400;
+}
+.bar [data-do='sound'][aria-pressed='true']::after {
+  content: 'on';
+}
+@media (hover: hover) {
+  .bar button:not([aria-disabled='true']):hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+  }
+}
+
+/* --- Moves --- */
+.score {
+  font-size: 1.125rem;
+  line-height: 30px;
+}
+.score li {
+  display: inline-block;
+  margin-right: 0.55em;
+  white-space: nowrap;
+}
+.score__no {
+  margin-right: 0.12em;
+  color: var(--soft);
+}
+.score .remark {
+  display: block;
+  margin: 6px 0 10px;
+  padding-left: 1.2em;
+  color: var(--soft);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  white-space: normal;
+}
+.remark b {
+  color: var(--ink);
+  font-weight: 400;
+  font-style: italic;
+}
+.is-live .remark {
+  display: none;
+}
+.move {
+  position: relative;
+  min-width: 24px;
+  margin: 0 -0.1em;
+  padding: 0 0.18em;
+  line-height: 26px;
+}
+.move--remark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+.move[aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.move[aria-current]::after {
+  background: var(--ink);
+}
+@media (hover: hover) {
+  .move:not([aria-current]):hover {
+    background: var(--paper2);
+  }
+}
+.moment {
+  min-height: 11.5rem;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.moment__move {
+  margin-bottom: 8px;
+  font: italic 400 2.75rem/1 var(--display);
+  letter-spacing: -0.015em;
+}
+.moment p + p {
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+.moment.is-past {
+  color: var(--soft);
+}
+.moment p.moment__hint {
+  color: var(--soft);
+  font: 400 0.9375rem/1.5 var(--sans);
+}
+.viewer__open {
+  margin-top: 20px;
+}
+.link {
+  font: 500 0.875rem/1.5 var(--sans);
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+/* --- Variations --- */
+.line {
+  padding: 20px 0 22px;
+  border-top: 1px solid var(--rule);
+}
+.line:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.line h3 {
+  font: italic 400 1.625rem/1.15 var(--serif);
+  letter-spacing: -0.01em;
+}
+.line .score {
+  margin-top: 4px;
+  font-size: 1rem;
+  line-height: 28px;
+}
+.line > p {
+  margin-top: 8px;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.line .line__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+@media (max-width: 1100px) {
+  .viewer__board {
+    grid-column: 1 / 8;
+  }
+  .viewer__side {
+    grid-column: 8 / -1;
+  }
+  .plate {
+    aspect-ratio: 1;
+  }
+}
+@media (max-width: 760px) {
+  .viewer {
+    display: block;
+  }
+  .viewer__board {
+    position: static;
+  }
+  .plate {
+    width: auto;
+    max-height: none;
+    margin: 0 calc(-1 * var(--edge));
+    aspect-ratio: 1 / 1.04;
+  }
+  .plate .diagram {
+    width: 88%;
+    height: auto;
+  }
+  .viewer__side {
+    margin-top: 24px;
+  }
+  .moment {
+    min-height: 9.5rem;
+  }
+  .game__head h3,
+  .game__text {
+    grid-column: 1 / -1;
+  }
+  .game__text {
+    padding-top: 18px;
+  }
+  .bar {
+    gap: 0 clamp(12px, 5vw, 24px);
+  }
+  .move {
+    padding: 0 0.24em;
+  }
+  .score {
+    line-height: 34px;
+  }
+}
+@media (max-width: 420px) {
+  .bar [data-do='turn'] {
+    font-size: 0;
+    gap: 0;
+  }
+  .bar [data-do='turn']::before {
+    content: 'Turn';
+    font-size: 0.875rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .plate .diagram {
+    transition: none;
+  }
+  .plate.is-waiting::after {
+    animation: none;
+  }
+}

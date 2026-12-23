@@ -87,7 +87,7 @@ async function release(version, patience = AGES) {
     mkdirSync(path.dirname(path.join(folder, name)), { recursive: true });
     writeFileSync(path.join(folder, name), text);
   }
-  await buildWorker(folder, patience);
+  await buildWorker(folder, { patience });
   return folder;
 }
 const core = (version) =>

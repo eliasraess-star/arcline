@@ -244,7 +244,8 @@ function create({
   if (stories) {
     setTimeout(async () => {
       try {
-        const list = await stories();
+        const found = await stories();
+        const list = found.map((story) => ({ ...story, url: web ? story.url : SITE + story.url }));
         menu.setStories(list);
         content.setStories(list);
       } catch {} // no network: the stories simply do not show

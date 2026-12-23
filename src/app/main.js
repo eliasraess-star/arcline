@@ -193,6 +193,7 @@ async function boot() {
     search: (text) => library.search(text),
     web: /^https?:$/.test(location.protocol),
     journey: loadJourney,
+    stories: () => loadData('stories'),
     actions: {
       play: playRoute,
       hover: (index) => routes.hover(index),

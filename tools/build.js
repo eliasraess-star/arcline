@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
+import { buildStories, loadStories, storyList } from './build-stories.js';
 import { TARGET, buildWorker } from './build-worker.js';
 import { favicon } from './logo-tile.js';
 
@@ -42,6 +43,8 @@ const DATA = {
   evals: read('data/evals.json'),
   popularity: read('data/popularity.json'),
 };
+const stories = await loadStories();
+const STORY_LIST = JSON.stringify(storyList(stories));
 const STOCKFISH = 'vendor/stockfish/stockfish-19-lite-single';
 
 const shared = {
@@ -77,7 +80,7 @@ const policy = (rules) =>
 
 async function buildWeb() {
   const assets = { engine: `${ENGINE}/stockfish.js` };
-  for (const [name, text] of Object.entries(DATA)) {
+  for (const [name, text] of Object.entries({ ...DATA, stories: STORY_LIST })) {
     assets[name] = `${name}-${hash(text)}.json`;
     emit(`assets/${assets[name]}`, text);
   }
@@ -92,7 +95,12 @@ async function buildWeb() {
 
   const { metafile } = await esbuild.build({
     ...shared,
-    entryPoints: { app: 'src/app/main.js', style: 'src/ui/index.css' },
+    entryPoints: {
+      app: 'src/app/main.js',
+      style: 'src/ui/index.css',
+      story: 'src/stories/story.js',
+      'story-style': 'src/stories/stories.css',
+    },
     outdir: 'dist/assets',
     entryNames: '[name]-[hash]',
     chunkNames: '[name]-[hash]',
@@ -141,6 +149,42 @@ async function buildWeb() {
       scripts: `<script type="module" src="${app}"></script>`,
     }),
   );
+
+  const font = (name) => made.find(([to]) => to.includes(`/${name}-`))[0].replace('dist/', '');
+  buildStories({
+    stories,
+    emit,
+    site: SITE,
+    icon: `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(favicon())}">`,
+    policy: policy({
+      'script-src': "'self'",
+      'style-src': "'self'",
+      'font-src': "'self'",
+      'img-src': "'self' data:",
+      'manifest-src': "'self'",
+    }),
+    assets: {
+      style: of('src/stories/stories.css'),
+      script: of('src/stories/story.js'),
+      fonts: [font('newsreader-text'), font('newsreader-display-italic')],
+    },
+  });
+
+  // Files of the story pages alone: kept once somebody has read a story, not before
+  const wanted = new Set([app, style].flatMap((entry) => [...needs(metafile, `dist/${entry}`)]));
+  return Object.keys(metafile.outputs)
+    .filter((name) => !wanted.has(name))
+    .map((name) => name.replace('dist/', ''));
+}
+
+/** Everything an output is made of or may load later. */
+function needs(metafile, entry, seen = new Set()) {
+  if (seen.has(entry)) return seen;
+  seen.add(entry);
+  const { imports, cssBundle } = metafile.outputs[entry];
+  for (const { path: next, external } of imports) if (!external) needs(metafile, next, seen);
+  if (cssBundle) needs(metafile, cssBundle, seen);
+  return seen;
 }
 
 async function buildSingle() {
@@ -184,6 +228,7 @@ async function buildSingle() {
         text('atlas-data', DATA.atlas, 'application/json'),
         text('evals-data', DATA.evals, 'application/json'),
         text('popularity-data', DATA.popularity, 'application/json'),
+        text('stories-data', STORY_LIST, 'application/json'),
         text('journey-data', read('public/journey.json'), 'application/json'),
         `<script>${js.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')}</script>`,
         text('licences', licences),
@@ -217,9 +262,9 @@ export async function build() {
       cpSync(file(`public/${name}`), path.join(DIST, name), { recursive: true });
     }
   }
-  await buildWeb();
+  const later = await buildWeb();
   await buildSingle();
-  await buildWorker(DIST);
+  await buildWorker(DIST, { later });
   report();
 }
 

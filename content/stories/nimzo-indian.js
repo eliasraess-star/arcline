@@ -1,0 +1,211 @@
+export default {
+  slug: 'nimzo-indian',
+  name: 'Nimzo-Indian Defence',
+  also: ['Nimzo'],
+  eco: 'E20–E59',
+  side: 'black',
+  moves: 'd4 Nf6 c4 e6 Nc3 Bb4',
+  names: ['Nimzo-Indian Defense'],
+  year: 'c. 1913',
+  tagline: 'Black leaves the centre empty and still decides who may enter it.',
+  lead: 'After three moves White is ready to put a third pawn in the centre, and Black has no pawn there at all. Then a bishop slides out to b4, pins a knight, and the pawn has to wait. Every world champion since Capablanca has played this defence [nimzo].',
+  sections: [
+    {
+      id: 'origin',
+      title: 'An idea from 1913',
+      body: [
+        'Aron Nimzowitsch had no doubt about who came first. In 1927 he wrote that “the entire highly revolutionary idea, refraining from …d5, came into my mind in 1913 and was first applied by me” [winter]. Siegbert Tarrasch, the great teacher of the day, wanted the centre occupied by pawns. Nimzowitsch proposed to control it from a distance, with pieces [hyper].',
+        'The position itself is older. It arose by another move order in a match game between Schmorl and Max Lange in 1861 [winter], and Blackburne had it against Englisch in London in 1883. He was not impressed: “Not much good comes of this. The best place for the bishop is at e7” [blackburne]. Rabinovich and Selesniev played it in Triberg in 1917. The first win by Nimzowitsch himself that historians have found so far dates only from his match with Brinckmann in Kolding in 1922–23 [winter].',
+      ],
+    },
+    {
+      id: 'name',
+      title: 'Named in a footnote',
+      body: [
+        'When Nimzowitsch annotated that game in January 1925, the heading simply said “Indisch”, Indian. By 1930 Tartakower was writing about the “Variante de Nimzowitch”. In May 1931 the Viennese chess magazine printed “Nimzoindisch” above a game by Alekhine, and in a footnote Hans Kmoch warmly recommended the word [winter].',
+        'The oldest English example in the Oxford English Dictionary comes from the magazine CHESS of 14 November 1935 [earliest]. Nimzowitsch had died in March of that year [aron].',
+      ],
+    },
+    {
+      id: 'idea',
+      title: 'A pin instead of a pawn',
+      body: [
+        'White would like to play e4 and own the whole centre. The knight on c3 supports that move, so Black pins it to the king. The square e4 stays under control, and Black has not yet shown where his own pawns will go.',
+        'Often the bishop is then traded for the knight. White gets the two bishops, but also doubled pawns on the c-file, which cannot protect each other. Black’s plan follows from that: keep the position closed, where bishops see little, and attack the front pawn on c4 [nimzo]. White’s plan is the reverse: open lines and push in the centre. Nearly every game in this opening is an argument about which of the two is quicker.',
+      ],
+    },
+  ],
+  people: [
+    {
+      name: 'Aron Nimzowitsch',
+      years: '1886 – 1935',
+      text: 'Born in Riga, the son of a timber merchant who taught him the game. From 1922 until his death he lived in Copenhagen, in one small rented room. My System, published in instalments from 1925, is still counted among the most influential chess books [aron].',
+    },
+    {
+      name: 'Friedrich Sämisch',
+      years: '1896 – 1975',
+      text: 'The variation with 4. a3 bears his name, though he objected. In his newspaper column of February 1934 he wrote that it had been wrongly presented as his invention, and gave the credit to the Silesian master Adolf Kramer. Older examples have since turned up [saemisch].',
+    },
+    {
+      name: 'Mikhail Botvinnik',
+      years: '1911 – 1995',
+      text: 'World champion, with two short interruptions, from 1948 to 1963. As Black he was fond of the Nimzo-Indian himself [botvinnik]. As White he won one of the most famous games in chess history against it [game].',
+    },
+  ],
+  variations: [
+    {
+      name: 'Rubinstein System',
+      moves: 'd4 Nf6 c4 e6 Nc3 Bb4 e3',
+      text: 'The most common reply, named after Akiba Rubinstein. White develops quietly and lets Black show his plan first [nimzo].',
+    },
+    {
+      name: 'Classical Variation',
+      moves: 'd4 Nf6 c4 e6 Nc3 Bb4 Qc2',
+      text: 'The queen stands ready to recapture on c3, so the pawns stay healthy. The price is time, because she will have to move again [nimzo].',
+    },
+    {
+      name: 'Sämisch Variation',
+      moves: 'd4 Nf6 c4 e6 Nc3 Bb4 a3 Bxc3+ bxc3',
+      text: 'White asks the question at once, accepts the doubled pawns and hopes to roll forward in the centre. Black goes after the pawn on c4 [nimzo].',
+    },
+    {
+      name: 'Hübner Variation',
+      moves: 'd4 Nf6 c4 e6 Nc3 Bb4 e3 c5 Bd3 Nc6 Nf3 Bxc3+ bxc3 d6',
+      text: 'Black gives up the bishop unasked and builds a wall on dark squares. Fischer used it to win the fifth game of his match with Spassky in 1972 [nimzo].',
+    },
+    {
+      name: 'Kasparov Variation',
+      moves: 'd4 Nf6 c4 e6 Nc3 Bb4 Nf3',
+      text: 'A plain developing move. Kasparov chose it six times in his title match with Karpov in 1985, for three wins and three draws [nimzo].',
+    },
+  ],
+  games: [
+    {
+      title: 'The bishop on a3',
+      white: 'Mikhail Botvinnik',
+      black: 'José Raúl Capablanca',
+      place: 'AVRO tournament, Rotterdam',
+      year: 1938,
+      result: '1-0',
+      moves:
+        'd4 Nf6 c4 e6 Nc3 Bb4 e3 d5 a3 Bxc3+ bxc3 c5 cxd5 exd5 Bd3 O-O Ne2 b6 O-O Ba6 Bxa6 Nxa6 Bb2 Qd7 a4 Rfe8 Qd3 c4 Qc2 Nb8 Rae1 Nc6 Ng3 Na5 f3 Nb3 e4 Qxa4 e5 Nd7 Qf2 g6 f4 f5 exf6 Nxf6 f5 Rxe1 Rxe1 Re8 Re6 Rxe6 fxe6 Kg7 Qf4 Qe8 Qe5 Qe7 Ba3 Qxa3 Nh5+ gxh5 Qg5+ Kf8 Qxf6+ Kg8 e7 Qc1+ Kf2 Qc2+ Kg3 Qd3+ Kh4 Qe4+ Kxh5 Qe2+ Kh4 Qe4+ g4 Qe1+ Kh5',
+      text: 'The eleventh round, 22 November 1938. Books often place this game in Amsterdam, but it was played in Rotterdam [avro]. Max Euwe, who was playing in the same round, called the final combination the finest of the whole tournament [euwe].',
+      moments: [
+        {
+          ply: 28,
+          text: 'The pawn steps past, and the pressure on d4 is gone. White can now prepare e4 in peace.',
+        },
+        {
+          ply: 38,
+          text: 'Queen and knight have gone to the far wing for what Euwe, in his Dutch tournament book, called an “innocent little pawn” [euwe].',
+        },
+        {
+          ply: 51,
+          text: 'Black has to trade rooks. White recaptures with a pawn, and that pawn will decide the game.',
+        },
+        {
+          ply: 59,
+          text: 'A bishop for nothing. It only has to lure the queen away from e7, where she blocks the pawn.',
+        },
+        {
+          ply: 61,
+          text: 'And a knight as well. Botvinnik later admitted that he “could not calculate it right to the end”. He had seen a draw by perpetual check and worked out the rest on the way [avro].',
+        },
+        {
+          ply: 81,
+          text: 'The white king has walked out of the checks. Mate on f8 is threatened, and Capablanca resigned.',
+        },
+      ],
+      sources: ['euwe', 'game'],
+    },
+  ],
+  notes: null,
+  photos: [],
+  sources: [
+    {
+      id: 'nimzo',
+      title: 'Nimzo-Indian Defence',
+      author: 'Wikipedia contributors',
+      publisher: 'Wikipedia',
+      year: 2026,
+      url: 'https://en.wikipedia.org/wiki/Nimzo-Indian_Defence',
+    },
+    {
+      id: 'winter',
+      title: 'Indian Openings in Chess',
+      author: 'Edward Winter',
+      publisher: 'Chess Notes',
+      year: 2025,
+      url: 'https://www.chesshistory.com/winter/extra/indianopenings.html',
+    },
+    {
+      id: 'hyper',
+      title: 'Hypermodernism (chess)',
+      author: 'Wikipedia contributors',
+      publisher: 'Wikipedia',
+      year: 2026,
+      url: 'https://en.wikipedia.org/wiki/Hypermodernism_(chess)',
+    },
+    {
+      id: 'blackburne',
+      title: 'Old Opening Assessments',
+      author: 'Edward Winter',
+      publisher: 'Chess Notes',
+      url: 'https://www.chesshistory.com/winter/extra/openings.html',
+    },
+    {
+      id: 'earliest',
+      title: 'Earliest Occurrences of Chess Terms',
+      author: 'Edward Winter',
+      publisher: 'Chess Notes',
+      url: 'https://www.chesshistory.com/winter/extra/earliest.html',
+    },
+    {
+      id: 'aron',
+      title: 'Aron Nimzowitsch',
+      author: 'Wikipedia contributors',
+      publisher: 'Wikipedia',
+      year: 2026,
+      url: 'https://en.wikipedia.org/wiki/Aron_Nimzowitsch',
+    },
+    {
+      id: 'saemisch',
+      title: 'Friedrich Sämisch',
+      author: 'Edward Winter',
+      publisher: 'Chess Notes',
+      url: 'https://www.chesshistory.com/winter/extra/saemisch.html',
+    },
+    {
+      id: 'botvinnik',
+      title: 'Mikhail Botvinnik',
+      author: 'Wikipedia contributors',
+      publisher: 'Wikipedia',
+      year: 2026,
+      url: 'https://en.wikipedia.org/wiki/Mikhail_Botvinnik',
+    },
+    {
+      id: 'avro',
+      title: 'AVRO, 1938',
+      author: 'Edward Winter',
+      publisher: 'Chess Notes',
+      year: 2026,
+      url: 'https://www.chesshistory.com/winter/extra/avro.html',
+    },
+    {
+      id: 'euwe',
+      title: 'Analysen van A.V.R.O.’s wereld-schaak-tournooi, game 42',
+      author: 'Max Euwe',
+      publisher: 'Amsterdam',
+      year: 1938,
+      url: 'https://archive.org/details/analysen-van-a-v-r-o-s-wereld-schaak-tournooi-dr-max-euwe-1938',
+    },
+    {
+      id: 'game',
+      title: 'Botvinnik versus Capablanca, AVRO 1938',
+      author: 'Wikipedia contributors',
+      publisher: 'Wikipedia',
+      year: 2026,
+      url: 'https://en.wikipedia.org/wiki/Botvinnik_versus_Capablanca,_AVRO_1938',
+    },
+  ],
+};

@@ -13,7 +13,7 @@ export const WEB = __WEB__;
 const asset = (name) => new URL(__ASSETS__[name], import.meta.url);
 const embedded = (id) => document.getElementById(id).textContent;
 
-/** Data files: 'atlas' (positions and names) and 'evals' (precomputed ratings). */
+/** Data files: 'atlas' (positions and names), 'evals' (precomputed ratings), 'popularity' and 'stories'. */
 export async function loadData(name) {
   if (!WEB) return JSON.parse(embedded(`${name}-data`));
   return loadPart(async () => {

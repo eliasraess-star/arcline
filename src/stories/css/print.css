@@ -1,0 +1,142 @@
+/* On paper: the text, the photographs, diagrams in ink and the games with their remarks. */
+@page {
+  size: A4;
+  margin: 17mm 17mm 20mm;
+  @bottom-right {
+    content: counter(page);
+    color: #6b5a4c;
+    font:
+      8pt Georgia,
+      serif;
+  }
+}
+@media print {
+  html,
+  body {
+    background: none;
+  }
+  html {
+    font-size: 8.4pt;
+  }
+  body {
+    max-width: none;
+    padding: 0;
+    font-size: 1.25rem;
+  }
+  .masthead {
+    padding: 0;
+  }
+  .masthead nav,
+  .skip,
+  .bar,
+  .stage,
+  .moment,
+  .line__do,
+  .viewer__open,
+  .next,
+  .foot,
+  .sources__back {
+    display: none !important;
+  }
+  .opener__title {
+    font-size: 11rem;
+  }
+  .opener,
+  .cover {
+    padding-top: 12mm;
+  }
+  .chapter,
+  .own,
+  .spread,
+  .games,
+  .game + .game,
+  .ends {
+    margin-top: 14mm;
+  }
+  .prose,
+  .own__text,
+  .people__list {
+    grid-column: 5 / -1;
+  }
+  .plate-photo--wide {
+    grid-column: 1 / -1;
+  }
+  h2,
+  h3,
+  .game__head {
+    break-after: avoid;
+  }
+  figure,
+  .game__head,
+  .person,
+  .line,
+  .entry,
+  .plate,
+  .sources li {
+    break-inside: avoid;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* The dark plate becomes a diagram in ink */
+  .viewer__board {
+    position: static;
+    grid-column: 1 / 6;
+  }
+  .viewer__side {
+    grid-column: 6 / -1;
+  }
+  .plate {
+    display: block;
+    max-height: none;
+    aspect-ratio: auto;
+    background: none;
+  }
+  .plate .diagram {
+    --light: #fff;
+    --dark: #d9c9ac;
+    --line: #1c1512;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    border: 0.6pt solid #1c1512;
+    outline: 0;
+  }
+  .plate.is-alive .diagram {
+    opacity: 1;
+    visibility: visible;
+  }
+  .plate .diagram .white {
+    fill: #fff;
+  }
+  .plate .diagram .black {
+    fill: #1c1512;
+    stroke: none;
+  }
+  .score {
+    line-height: 1.6;
+  }
+  .score .remark {
+    display: block;
+    color: var(--ink);
+  }
+  .move,
+  .move[aria-current] {
+    background: none;
+    color: inherit;
+  }
+  .move::after {
+    display: none;
+  }
+  ol.sources cite a::after {
+    content: ' (' attr(href) ')';
+    color: var(--soft);
+    overflow-wrap: anywhere;
+  }
+  a {
+    text-decoration: none;
+  }
+}

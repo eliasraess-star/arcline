@@ -21,9 +21,11 @@ const CORE = /^(index\.html|404\.html|manifest\.webmanifest|assets\/[^/]+)$/;
 
 /**
  * @param {string} dist the finished site
- * @param {number} [patience]
+ * @param {object} [options]
+ * @param {number} [options.patience]
+ * @param {string[]} [options.later] files below dist/assets that the start page does without
  */
-export async function buildWorker(dist, patience = PATIENCE) {
+export async function buildWorker(dist, { patience = PATIENCE, later = [] } = {}) {
   const names = readdirSync(dist, { recursive: true })
     .map((name) => name.split(path.sep).join('/'))
     .filter((name) => !LEAVE_OUT.test(name) && statSync(path.join(dist, name)).isFile())
@@ -42,7 +44,7 @@ export async function buildWorker(dist, patience = PATIENCE) {
     define: {
       __PATIENCE__: String(patience),
       __FILES__: JSON.stringify(Object.fromEntries(files)),
-      __CORE__: JSON.stringify(names.filter((name) => CORE.test(name))),
+      __CORE__: JSON.stringify(names.filter((name) => CORE.test(name) && !later.includes(name))),
     },
   });
   writeFileSync(path.join(dist, 'sw.js'), outputFiles[0].text);

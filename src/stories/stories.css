@@ -1,0 +1,6 @@
+@import './css/base.css';
+@import './css/contents.css';
+@import './css/story.css';
+@import '../board/board.css';
+@import './css/board.css';
+@import './css/print.css';
