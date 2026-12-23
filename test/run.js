@@ -19,14 +19,14 @@ const JOBS = Number(process.env.JOBS) || 3;
 const here = import.meta.dirname;
 const read = (name) => readFileSync(path.join(here, name), 'utf8');
 
-/** All checks as {name, args, browser}. A file that imports browser.js needs a browser. */
+/** All checks as {name, args, browser}. A file that opens a browser needs one. */
 function allChecks() {
   const files = readdirSync(here)
     .filter((name) => name.endsWith('.test.js') || name === 'smoke.js')
     .map((name) => ({
       name: name.replace(/(\.test)?\.js$/, ''),
       args: [name],
-      browser: read(name).includes('./browser.js'),
+      browser: /from '(\./browser\.js|playwright)'/.test(read(name)),
     }));
   // e2e.js names its parts in its first comment: [start|search|…]
   const parts = /\[([\w|-]+\|[\w|-]+)\]/.exec(read('e2e.js'))[1].split('|');

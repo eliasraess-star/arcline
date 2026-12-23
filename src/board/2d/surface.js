@@ -1,16 +1,10 @@
 /** Paints what does not move: the table, the frame and the squares of the flat board. */
 import { BRASS } from '../colours.js';
 import { seeded } from '../maths.js';
+import { designOf } from '../designs.js';
 import { WOODS, paintWood } from '../wood.js';
 import { EDGE, FRAME } from './layout.js';
 
-/* Seen from straight above there is no lamp to lift the dark wood, so it is lighter by itself */
-const KINDS = {
-  light: { ...WOODS.maple, base: '#d9be92' },
-  dark: { ...WOODS.walnut, base: '#6b4731', dark: '#3a2317', light: '#93694a' },
-  frame: { ...WOODS.frame, base: '#3f281c' },
-  table: WOODS.table,
-};
 const CUT = 0.34; // part of the picture one square shows
 const PLANK = 2.36; // squares
 const MARGIN = 0.6; // room for the shadow of the board, in squares
@@ -23,14 +17,24 @@ function sheet(width, height) {
 }
 
 /** Keeps the pictures of the wood, so a new size does not paint them again. */
-export function createSurface() {
+export function createSurface(design) {
   const woods = new Map();
+  let kinds;
   const wood = (kind, pixels) => {
     const key = kind + pixels;
-    if (!woods.has(key)) woods.set(key, paintWood(pixels, KINDS[kind]));
+    if (!woods.has(key)) woods.set(key, paintWood(pixels, kinds[kind]));
     return woods.get(key);
   };
+  /** Another design, see designs.js */
+  function dress(id) {
+    const { light, dark, frame } = designOf(id);
+    const flat = ({ wood: kind, flat: colours }) => ({ ...kind, ...colours });
+    kinds = { light: flat(light), dark: flat(dark), frame: flat(frame), table: WOODS.table };
+    woods.clear();
+  }
+  dress(design);
   return {
+    dress,
     /** Wide planks in the dark, a little light around the board. */
     table({ width, height, cx, cy, unit }) {
       const [canvas, g] = sheet(width, height);

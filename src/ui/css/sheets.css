@@ -40,6 +40,7 @@
 }
 /* A hairline at the upper edge, as soon as something is scrolled away under it */
 .about__body,
+.settings__body,
 .key__body {
   background:
     linear-gradient(var(--paper), var(--paper)) 0 0 / 100% 2px no-repeat local,

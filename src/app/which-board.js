@@ -2,9 +2,11 @@
  * Decides which board is shown: 3D, unless the browser cannot do it or somebody prefers 2D.
  * Each board is a file of its own, so nobody loads the one that is not used.
  */
+import { DESIGNS, FIRST_DESIGN } from '../board/designs.js';
 import { loadPart } from './offline.js';
 
 const KEY = 'arcline board';
+const DESIGN = 'arcline design';
 const PARAMETER = 'board'; // ?board=2d or ?board=3d wins over the stored choice
 
 function wanted() {
@@ -28,6 +30,21 @@ export function switchBoard(kind) {
   }
   history.replaceState(null, '', address);
   location.reload();
+}
+
+/** The wood of the board, see board/designs.js. */
+export function chosenDesign() {
+  try {
+    const id = localStorage.getItem(DESIGN);
+    return Object.hasOwn(DESIGNS, id) ? id : FIRST_DESIGN;
+  } catch {
+    return FIRST_DESIGN;
+  }
+}
+export function rememberDesign(id) {
+  try {
+    localStorage.setItem(DESIGN, id);
+  } catch {}
 }
 
 /** @returns {Promise<{board, reason}>} reason: why it is 2D although 3D was wanted, otherwise null */

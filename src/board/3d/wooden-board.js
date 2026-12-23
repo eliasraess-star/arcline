@@ -1,8 +1,9 @@
 /** The board itself: 64 squares, brass inlay, frame and letters. */
 import * as THREE from 'three';
 import { BRASS } from '../colours.js';
+import { designOf } from '../designs.js';
 import { mix, seeded } from '../maths.js';
-import { WOODS, paintWood } from '../wood.js';
+import { paintWood } from '../wood.js';
 import { EDGE, FLOOR } from './fit.js';
 import { linear, meshBuilder } from './mesh-builder.js';
 
@@ -177,8 +178,10 @@ function paintLetters(text, upright, size) {
  * @param {object} o
  * @param {ReturnType<import('./textures.js').createTextures>} o.textures
  * @param {{wood: number, letters: number}} o.pixels sizes of the pictures
+ * @param {string} [o.design] see designs.js
  */
-export function createWoodenBoard({ textures, pixels }) {
+export function createWoodenBoard({ textures, pixels, design }) {
+  let woods = designOf(design);
   const group = new THREE.Group();
   group.name = 'board';
   const add = (geometry, material, castShadow = false) => {
@@ -188,29 +191,25 @@ export function createWoodenBoard({ textures, pixels }) {
     group.add(mesh);
     return mesh;
   };
-  const wood = (kind) =>
-    textures.painted(() => paintWood(pixels.wood, WOODS[kind]), { repeat: true });
   // The warm lamp and the film curve pull wood into the red. The colour factors take it back.
-  const polished = (kind, [r, g, b], options) =>
-    new THREE.MeshPhysicalMaterial({
-      map: wood(kind),
-      color: new THREE.Color(r, g, b),
+  const covers = {};
+  const polished = (kind, options) => {
+    const paint = () => paintWood(pixels.wood, woods[kind].wood);
+    covers[kind] = new THREE.MeshPhysicalMaterial({
+      map: textures.painted(paint, { repeat: true }),
+      color: new THREE.Color(...woods[kind].lamp),
       vertexColors: true,
       reflectivity: 0.32,
       ...options,
     });
+    return covers[kind];
+  };
 
-  add(
-    squares(false, 5),
-    polished('maple', [0.74, 0.72, 0.7], { roughness: 0.52, envMapIntensity: 0.6 }),
-  );
-  add(
-    squares(true, 9),
-    polished('walnut', [0.85, 1.16, 1.5], { roughness: 0.5, envMapIntensity: 0.7 }),
-  );
+  add(squares(false, 5), polished('light', { roughness: 0.52, envMapIntensity: 0.6 }));
+  add(squares(true, 9), polished('dark', { roughness: 0.5, envMapIntensity: 0.7 }));
   add(
     moulding(FRAME_PROFILE, 0.2, 3),
-    polished('frame', [0.86, 1.2, 1.6], {
+    polished('frame', {
       roughness: 0.44,
       reflectivity: 0.34,
       envMapIntensity: 0.75,
@@ -258,6 +257,15 @@ export function createWoodenBoard({ textures, pixels }) {
 
   return {
     group,
+    /** Another design: the same meshes with other wood. */
+    dress(id) {
+      if (designOf(id) === woods) return;
+      woods = designOf(id);
+      for (const [kind, { map, color }] of Object.entries(covers)) {
+        color.setRGB(...woods[kind].lamp);
+        map.repaint();
+      }
+    },
     /** Once the font has arrived. */
     repaintLetters: () => letters.forEach((map) => map.repaint()),
   };

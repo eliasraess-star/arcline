@@ -16,10 +16,11 @@ const MISSED = 0.2; // so far beside its square a piece still counts as meant
  * @param {HTMLElement} [o.signs] lies above it and takes the labels of the paths
  * @param {boolean} [o.reduced] no motion
  * @param {boolean} [o.mobile] a phone
+ * @param {string} [o.design] see designs.js
  * @returns {object} the board, see docs/architecture.md
  */
-export function createBoard({ container, signs, reduced = false, mobile = false }) {
-  const scene = createScene({ container, reduced, mobile });
+export function createBoard({ container, signs, reduced = false, mobile = false, design }) {
+  const scene = createScene({ container, reduced, mobile, design });
   const figures = createFigures({ ahead: scene.ahead });
   const marks = createMarks();
   const arcs = createArcs();

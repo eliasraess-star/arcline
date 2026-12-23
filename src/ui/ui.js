@@ -12,6 +12,7 @@ import { SITE } from './places.js';
 import { createPostcardDialog } from './postcard-dialog.js';
 import { createPromotion } from './promotion.js';
 import { sharePage } from './sharing.js';
+import { createSettings } from './settings.js';
 import { createSheets } from './sheets.js';
 import { drawLogo } from './start.js';
 import { createSteady } from './steady.js';
@@ -41,6 +42,7 @@ const STORIES_AFTER = 1200;
  * @property {'w'|'b'} side colour of the person
  * @property {boolean} thinking the opponent is
  * @property {boolean} [flat] the 2D board is shown
+ * @property {string} design wood of the board, see board/designs.js
  * @property {boolean} sound
  */
 
@@ -49,6 +51,7 @@ const STORIES_AFTER = 1200;
  * @param {HTMLElement} options.board holds stage, title and compass
  * @param {HTMLElement} options.card
  * @param {{name: string}[]} options.lines famous openings for the menu
+ * @param {{id: string, name: string, colours: string[]}[]} options.designs boards to choose from
  * @param {(text: string) => object[]} options.search
  * @param {Record<string, Function>} options.actions what the buttons do
  * @param {boolean} [options.web] opened from a server, not by double click
@@ -60,6 +63,7 @@ function create({
   board,
   card,
   lines,
+  designs = [],
   search = () => [],
   actions,
   web = false,
@@ -93,7 +97,7 @@ function create({
       opponent: () => actions.foe(),
       evaluate: () => actions.engine(),
       share: () => actions.postcard(),
-      about: (event) => sheets.toggle(about.sheet, event),
+      settings: (event) => sheets.toggle(settings.sheet, event),
     },
   });
   const { back, forward, random, opponent, evaluate, openings, share } = tools.buttons;
@@ -120,15 +124,16 @@ function create({
     storiesUrl,
   });
   const byline = board.querySelector('.title__by');
-  const aboutOpeners = [tools.buttons.about, ...(byline ? [byline] : [])];
-  const about = createAbout({
+  const about = createAbout({ sheets, openers: [byline], shareSite });
+  byline.addEventListener('click', (event) => sheets.toggle(about, event));
+  const settings = createSettings({
     sheets,
-    openers: aboutOpeners,
+    opener: tools.buttons.settings,
+    designs,
     actions,
-    shareSite,
     startIntro: () => intro.restart(),
+    openAbout: () => sheets.toggle(about),
   });
-  if (byline) byline.addEventListener('click', (event) => sheets.toggle(about.sheet, event));
 
   const keyButton = button('text-btn', content.routes.foot, (event) => sheets.toggle(key, event));
   keyButton.textContent = 'Key';
@@ -191,7 +196,7 @@ function create({
   /* --- Drawing --- */
   const drawState = () => {
     tools.drawState(view);
-    about.draw(view);
+    settings.draw(view);
   };
   function render(next) {
     const moved = view && (view.ply !== next.ply || view.line.join() !== next.line.join());

@@ -64,8 +64,9 @@ await test('called off, replaced by another request, nothing to play', () =>
     live.engine.cancel();
     live.engine.cancel();
     assert.strictEqual(await cancelled, null);
-    let replaced;
-    const worker = await newWorker(() => (replaced = live.engine.play(line, 1)));
+    const replaced = live.engine.play(line, 1);
+    await until(() => live.starts && FakeWorker.last.isBusy);
+    const worker = FakeWorker.last;
     const second = live.engine.play(line, 3);
     assert.strictEqual(await replaced, null);
     assert.strictEqual(worker.log[worker.log.length - 1], 'stop');
@@ -119,7 +120,7 @@ function chooseOften(text, verdictsOf, level) {
   }
   return (san) => ((counts[san] || 0) / times) * 100;
 }
-const perDepth = (...values) => [, ...values.map((value) => [false, value])];
+const perDepth = (...values) => [undefined, ...values.map((value) => [false, value])];
 const always = (value) => perDepth(...Array(7).fill(value));
 const even = () => always(0);
 
@@ -144,7 +145,7 @@ await test('nobody gives a piece away at once, nearly everybody sees a mate in o
   for (const level of [easy, medium]) {
     assert.strictEqual(chooseOften('e4 e5', hanging, level)('Ba6'), 0);
   }
-  const mate = (move) => (move.san === 'Qxf7#' ? [, ...Array(7).fill([true, 1])] : even());
+  const mate = (move) => (move.san === 'Qxf7#' ? [undefined, ...Array(7).fill([true, 1])] : even());
   const seen = [easy, medium].map((level) =>
     chooseOften('e4 e5 Qh5 Nc6 Bc4 Nf6', mate, level)('Qxf7#'),
   );
@@ -153,7 +154,7 @@ await test('nobody gives a piece away at once, nearly everybody sees a mate in o
 
 await test('it may miss a bishop from far away, never the knight next to the piece', () => {
   const lateLoss = (san, reply) => (move) =>
-    move.san === san ? [, ...Array(7).fill([false, -700, reply])] : even();
+    move.san === san ? [undefined, ...Array(7).fill([false, -700, reply])] : even();
   const slip = { ...easy, slip: 1 };
   const far = chooseOften('e4 e5 d3 d6', lateLoss('Qg4', 'c8g4'), slip)('Qg4');
   const near = chooseOften('e4 e5 d3 d6', lateLoss('Bh6', 'g8h6'), slip)('Bh6');

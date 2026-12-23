@@ -2,7 +2,7 @@
  * The rating curve: White's winning chances over the whole game. Click, drag and arrow keys jump.
  * The marker follows at once, the board comes after. While it is still moving, only the last wish counts.
  */
-import { Engine } from '../chess/engine.js';
+import { winningChance } from '../chess/grading.js';
 import { element, setAttribute, setAttributes } from './dom.js';
 import { gradeWord, moveAloud, scoreText } from './wording.js';
 
@@ -12,7 +12,7 @@ const PATHS = ['mid', 'ahead', 'line', 'inaccuracy', 'mistake', 'blunder', 'aim'
 
 // Mate on the board: whoever moved last has won
 const chance = (rating, index) =>
-  Engine.win(rating.score.mate === 0 ? { mate: index % 2 ? -1 : 1 } : rating.score);
+  winningChance(rating.score.mate === 0 ? { mate: index % 2 ? -1 : 1 } : rating.score);
 
 /**
  * @param {object} options

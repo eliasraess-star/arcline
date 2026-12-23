@@ -1,6 +1,6 @@
 /**
  * The introduction for new people: four short notes beside the real things. It never covers the page, takes
- * no focus by itself and can be skipped at once. Shown once per person, and again from About.
+ * no focus by itself and can be skipped at once. Shown once per person, and again from the settings.
  */
 import { button, element, focusOn, setText } from './dom.js';
 

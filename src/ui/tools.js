@@ -74,7 +74,12 @@ export function createTools({ card, tooltip, run, isBusy }) {
       tip: 'Share: link, postcard, PGN',
       word: 'Share',
     }),
-    about: add('about', { label: 'About', tip: 'About Arcline', word: 'About', always: true }),
+    settings: add('settings', {
+      label: 'Settings',
+      tip: 'Settings: view, board, sound',
+      word: 'Settings',
+      always: true,
+    }),
   };
   const dots = buttons.opponent.querySelectorAll('.dot');
 

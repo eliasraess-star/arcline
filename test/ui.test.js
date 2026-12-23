@@ -182,6 +182,7 @@ const VIEW = {
   side: 'w',
   sound: true,
   flat: false,
+  design: 'walnut',
 };
 const STORIES = [
   { slug: 'sicilian', name: 'Sicilian Defense', names: ['Sicilian Defense'], url: 'stories/s/' },
@@ -199,7 +200,7 @@ function begin({ view, stories, journey }) {
       return result;
     };
   const names =
-    'play hover back forward random flip reset line open better white engine foe sound flat postcard';
+    'play hover back forward random flip reset line open better white engine foe sound view design postcard';
   const actions = Object.fromEntries(names.split(' ').map((name) => [name, note(name)]));
   actions.jump = note('jump', Promise.resolve(true));
   actions.paste = (text) => {
@@ -214,6 +215,10 @@ function begin({ view, stories, journey }) {
   const ui = window.UI.create({
     board: document.querySelector('#board'),
     card: document.querySelector('#card'),
+    designs: [
+      { id: 'walnut', name: 'Walnut', colours: ['#dcb', '#643', '#321'] },
+      { id: 'slate', name: 'Slate', colours: ['#ddc', '#567', '#234'] },
+    ],
     lines: [{ name: 'Italian Game' }, { name: 'Ruy Lopez' }, { name: 'London System' }],
     search: (text) =>
       'ruy lopez'.startsWith(text) ? [{ eco: 'C60', name: 'Ruy Lopez', moves: ['e4', 'e5'] }] : [],
@@ -372,12 +377,33 @@ await on('About opens from the name, Tab past the end closes it', async (page) =
   assert(await page.locator('.about').isVisible());
   const text = await page.innerText('.about');
   assert(!/@/.test(text), 'no e-mail address');
-  await page.click('.about__row:has-text("Board")');
-  assert.deepEqual(await last(page), ['flat']);
   await page.locator('.about a').last().focus();
   await page.keyboard.press('Tab');
   assert.equal(await page.locator('.about').isVisible(), false);
   assert.equal(await focused(page), 'by Elias Raess');
+});
+
+await on('Settings: view, wood and sound, with the keyboard as well', async (page) => {
+  const settings = '.icon-btn[aria-label="Settings"]';
+  await page.click(settings);
+  assert(await page.locator('#settings').isVisible());
+  assert(await page.getByRole('radio', { name: '3D' }).isChecked());
+  assert(await page.getByRole('radio', { name: 'Walnut' }).isChecked());
+  await page.click('.choice__option:has-text("Slate")');
+  assert.deepEqual(await last(page), ['design', 'slate']);
+  await page.keyboard.press('ArrowRight');
+  assert.deepEqual(await last(page), ['design', 'walnut'], 'arrow keys go round');
+  await page.click('.choice__option:has-text("2D")');
+  assert.deepEqual(await last(page), ['view', '2d']);
+  await page.click('#settings .about__row:has-text("Sound")');
+  assert.deepEqual(await last(page), ['sound']);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#settings').isVisible(), false);
+  assert.equal(await focused(page), 'Settings');
+  await page.click(settings);
+  await page.click('#settings .about__row:has-text("About")');
+  assert(await page.locator('#about').isVisible());
+  assert.equal(await page.locator('#settings').isVisible(), false);
 });
 
 await on(
@@ -436,7 +462,7 @@ await on('Messages are announced, can act and can be sent away', async (page) =>
 });
 
 await on(
-  'Introduction: four notes, no stolen focus, only once, again from About',
+  'Introduction: four notes, no stolen focus, only once, again from the settings',
   async (page) => {
     await page.evaluate(() => window.ui.intro());
     await page.waitForSelector('.intro:visible');
@@ -452,7 +478,7 @@ await on(
     await page.click('.intro__next');
     assert.equal(await page.locator('.intro').isVisible(), false);
     assert.equal(await page.evaluate(() => localStorage.getItem('arcline-intro')), 'seen');
-    await page.click('.title__by');
+    await page.click('.icon-btn[aria-label="Settings"]');
     await page.click('.about__row:has-text("Introduction")');
     assert.equal(await focused(page), 'Next');
     await page.keyboard.press('Escape');

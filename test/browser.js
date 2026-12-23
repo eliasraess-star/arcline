@@ -48,6 +48,7 @@ export function launch(kind = process.env.BROWSER || 'chromium') {
  * @param {boolean} [options.reduced] prefers reduced motion
  * @param {boolean} [options.fixed] keeps the render quality from adapting to the slow machine
  * @param {boolean} [options.three] false: a browser without WebGL
+ * @param {boolean} [options.intro] shows the introduction, which otherwise counts as seen
  * @param {string} [options.root] folder of the site
  */
 export async function open({
@@ -63,6 +64,7 @@ export async function open({
   reduced = false,
   fixed = true,
   three = true,
+  intro = false,
   root = ROOT,
 } = {}) {
   const server = await serve(root);
@@ -80,8 +82,9 @@ export async function open({
   });
   context.setDefaultTimeout(60_000);
   await context.addInitScript(
-    ([fixed, three, smooth]) => {
+    ([fixed, three, smooth, intro]) => {
       if (fixed) window.ARCLINE_FIXED_QUALITY = true;
+      if (!intro && location.protocol !== 'about:') localStorage.setItem('arcline-intro', 'seen');
       if (three && smooth) return;
       const { getContext } = HTMLCanvasElement.prototype;
       HTMLCanvasElement.prototype.getContext = function (type, options) {
@@ -89,7 +92,7 @@ export async function open({
         return three ? getContext.call(this, type, { ...options, antialias: false }) : null;
       };
     },
-    [fixed, three, sharp],
+    [fixed, three, sharp, intro],
   );
 
   const page = await context.newPage();

@@ -1,0 +1,90 @@
+/* Settings */
+.settings__body {
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 0 var(--pad) 10px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+.choice {
+  min-width: 0;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+.choice__title {
+  padding: 0 0 8px;
+  color: var(--soft);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+.choice__row {
+  display: grid;
+  gap: 8px;
+}
+.choice__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+/* The ring of the chosen one, and of the one with the focus */
+.choice__word::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+}
+:checked ~ .choice__word::after {
+  border-color: var(--ink);
+}
+:focus-visible ~ .choice__word::after {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.choice--view .choice__row {
+  grid-template-columns: 1fr 1fr;
+}
+.choice--view .choice__option {
+  justify-content: center;
+}
+.choice--design .choice__row {
+  grid-template-columns: 1fr 1fr;
+}
+.choice--design .choice__option {
+  gap: 10px;
+  padding: 7px 10px 7px 7px;
+}
+/* Four squares in their frame */
+.choice__sample {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--frame);
+  border-radius: 5px;
+  background: conic-gradient(
+    var(--dark) 25%,
+    var(--light) 0 50%,
+    var(--dark) 0 75%,
+    var(--light) 0
+  );
+}
+.choice__word {
+  line-height: 1.125rem;
+}
+@media (hover: hover) {
+  .choice__option:hover {
+    border-color: var(--soft);
+  }
+}
+@media (max-width: 760px) {
+  .settings__body {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+}

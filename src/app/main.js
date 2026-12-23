@@ -1,5 +1,6 @@
 /** Start: loads the parts, connects them and puts the first position on the board. */
 import { Chess } from 'chess.js';
+import { DESIGNS } from '../board/designs.js';
 import { Engine } from '../chess/engine.js';
 import { Library } from '../chess/library.js';
 import { Data } from '../chess/openings.js';
@@ -16,7 +17,7 @@ import { WEB, loadData, loadJourney, startEngine } from './platform.js';
 import { createPointer } from './pointer.js';
 import { createSound } from './sound.js';
 import { createView } from './view.js';
-import { openBoard, switchBoard } from './which-board.js';
+import { chosenDesign, openBoard, rememberDesign, switchBoard } from './which-board.js';
 
 const FIRST_VISIT = ['e4', 'c5', 'Nf3'];
 const LABELS = { phone: 2, wide: 3 }; // signs on the board at most
@@ -44,11 +45,13 @@ async function boot() {
   const files = Promise.all([loadData('atlas'), loadData('evals'), loadData('popularity')]);
   files.catch(() => {}); // reported below, where it is awaited
   await painted();
+  const design = chosenDesign();
   const { board, reason } = await openBoard({
     container: stage,
     signs,
     reduced,
     mobile: phone.matches,
+    design,
   });
   const { scene, pieces } = board;
   const [atlas, evals, popularity] = await files;
@@ -89,6 +92,7 @@ async function boot() {
     },
   });
   const { state } = game;
+  state.design = design;
   const memory = createMemory({ state, library, sound });
 
   const render = () => {
@@ -181,6 +185,11 @@ async function boot() {
     board: byId('board'),
     card: byId('card'),
     lines: openings.LINES,
+    designs: Object.entries(DESIGNS).map(([id, { name, light, dark, frame }]) => ({
+      id,
+      name,
+      colours: [light, dark, frame].map(({ flat }) => flat.base),
+    })),
     search: (text) => library.search(text),
     web: /^https?:$/.test(location.protocol),
     journey: loadJourney,
@@ -202,7 +211,13 @@ async function boot() {
         }),
       flip: () => scene.flip(),
       white: () => scene.white(),
-      flat: () => switchBoard(board.flat ? '3d' : '2d'),
+      view: switchBoard,
+      design(id) {
+        state.design = id;
+        scene.dress(id);
+        rememberDesign(id);
+        view.refresh();
+      },
       foe: () => opponent.cycle(),
       engine() {
         state.engine = !state.engine;

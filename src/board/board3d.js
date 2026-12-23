@@ -20,10 +20,10 @@ const EYE = 0.1; // above a square, where things about it are placed
  * @returns {object} the board, see docs/architecture.md
  * @throws {Error} with code 'webgl' when 3D is impossible here. Nothing is left in the container.
  */
-export function createBoard({ container, signs, reduced = false, mobile = false }) {
+export function createBoard({ container, signs, reduced = false, mobile = false, design }) {
   let scene = null;
   try {
-    scene = createScene({ container, reduced, mobile });
+    scene = createScene({ container, reduced, mobile, design });
     return assemble(scene, { signs, reduced });
   } catch (e) {
     if (scene) scene.dispose();

@@ -18,10 +18,10 @@ const FINEST = 3; // pixel ratio
  * @param {boolean} [o.reduced]
  * @param {boolean} [o.mobile]
  */
-export function createScene({ container, reduced = false, mobile = false }) {
+export function createScene({ container, reduced = false, mobile = false, design }) {
   const canvas = document.createElement('canvas');
   const g = canvas.getContext('2d');
-  const surface = createSurface();
+  const surface = createSurface(design);
   const size = { w: 1, h: 1 };
   const inset = { top: 0, right: 0, bottom: 0, left: 0 };
   let ratio = 1;
@@ -193,6 +193,11 @@ export function createScene({ container, reduced = false, mobile = false }) {
     zoom: nothing,
     setRoom: nothing,
     shineOn: nothing,
+    dress(id) {
+      surface.dress(id);
+      table = wood = null;
+      loop.invalidate();
+    },
     /** A picture for the postcard, from White's side and without marks. */
     snapshot({ width = 1200, height = 1000 } = {}) {
       const picture = document.createElement('canvas');

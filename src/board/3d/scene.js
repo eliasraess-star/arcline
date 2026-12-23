@@ -26,8 +26,8 @@ function fixedLevel() {
   return value === true ? 0 : typeof value === 'number' ? clamp(value, 0, LOWEST) : null;
 }
 
-/** @param {{container: HTMLElement, reduced?: boolean, mobile?: boolean}} o */
-export function createScene({ container, reduced = false, mobile = false }) {
+/** @param {{container: HTMLElement, reduced?: boolean, mobile?: boolean, design?: string}} o */
+export function createScene({ container, reduced = false, mobile = false, design }) {
   const fixed = fixedLevel();
   const hints = { cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory };
   const levelFor = (renderer) => (fixed === null ? firstLevel({ ...hints, renderer }) : fixed);
@@ -79,7 +79,7 @@ export function createScene({ container, reduced = false, mobile = false }) {
   const lamp = createLamp(settings.shadow);
   const textures = createTextures(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   const pixels = mobile ? { wood: 1024, letters: 128 } : { wood: 2048, letters: 256 };
-  const board = createWoodenBoard({ textures, pixels });
+  const board = createWoodenBoard({ textures, pixels, design });
 
   /* --- Frames --- */
   let lost = false;
@@ -266,6 +266,10 @@ export function createScene({ container, reduced = false, mobile = false }) {
       if (view.setRoom(room)) refit();
     },
     /** Where dark pieces stand beside the board. */
+    dress(id) {
+      board.dress(id);
+      loop.invalidate();
+    },
     shineOn(places) {
       trayLight.shineOn(places);
       loop.wake();

@@ -14,6 +14,7 @@ export function createView({ game, openings, engine, sound, ui, board, routes })
       canForward: ply < line.length,
       over: game.over(),
       flat: board.flat,
+      design: state.design,
       sound: sound.on(),
       foe: state.foe,
       side: state.side,
