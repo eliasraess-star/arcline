@@ -152,7 +152,7 @@ export default {
     },
   ],
   notes: [
-    'I like the Ruy Lopez because of its tradition. It is one of the oldest openings, and almost all world champions have played it.',
+    'I play it for the tradition. It is one of the oldest openings there is, and almost every world champion has played it.',
   ],
   photos: [
     {

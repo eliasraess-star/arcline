@@ -22,6 +22,7 @@ npm test
 ```
 
 - [docs/architecture.md](docs/architecture.md) shows where things are.
+- A fact in `content/stories/` needs a source, a photograph also its licence. `test/stories.test.js` checks that they are there, not that they are true.
 - Comments say why, not what. Names are English words, not abbreviations.
 - Files in `data/` and `src/board/slim.js` are generated. Change the script in `tools/`, not the file.
 - A new dependency needs a good reason.

@@ -15,6 +15,8 @@ What Arcline contains or was made with, and where the licence texts are. The sin
 
 `data/evals.json` was calculated for this project with Stockfish 19. `data/popularity.json` was counted for this project; [docs/data.md](docs/data.md) says from which month and which games.
 
+**Photographs** in `public/stories/` come from Wikimedia Commons. Photographer, licence and origin stand below each picture on the page and in `content/stories/`. They were made smaller, and the pages show them in black and white and partly cropped.
+
 **Source code of Stockfish.** The engine is the unmodified build from the npm package [`stockfish@19.0.2`](https://www.npmjs.com/package/stockfish/v/19.0.2). Its complete source code is in the [Stockfish.js repository, tag v19.0.2](https://github.com/nmrugg/stockfish.js/tree/v19.0.2).
 
 ## Only for building and testing

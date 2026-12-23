@@ -23,6 +23,7 @@ I wanted to see openings and understand them instead of memorising lists of move
 - **Search.** By name, ECO code or moves, typos included: `najdrof`, `B90`, `e4 c5`.
 - **Your games.** Paste a PGN anywhere on the page. The curve shows where the game turned.
 - **Share.** Every position has its own link, and a postcard with a picture of it.
+- **[Opening Stories](https://eliasraess-star.github.io/arcline/stories/).** Where twelve great openings come from, who shaped them, and their famous games to play through on the board. Each page names its sources.
 - **Your board.** 3D or 2D, in walnut, ash, forest or slate.
 - **Works everywhere.** Without 3D graphics the flat board appears by itself. Offline, Arcline runs as an installed app, or as [one single file](https://eliasraess-star.github.io/arcline/arcline.html) that you can save and open with a double click.
 
@@ -70,6 +71,7 @@ There is no account, no tracking and no cookie. The page talks to no server but 
 - Only games from the normal starting position: no set-up positions, no Chess960 or other variants.
 - The ratings are quick judgements of a small Stockfish. In sharp positions a thorough analysis may see it differently.
 - The shares describe how strong amateurs play online. Grandmasters choose differently.
+- Twelve openings have a story so far. The history was checked against the sources named on each page, but some old books were only available as quoted by others. Corrections are welcome.
 - Tested automatically in Chromium, Firefox and WebKit on Linux, not on every phone.
 
 ## Development
@@ -100,18 +102,24 @@ flowchart LR
     app <--> ui["src/ui<br>card, menus, postcard"]
     app <--> board["src/board<br>3D or 2D"]
   end
+  subgraph magazine ["Opening Stories"]
+    content[("content/stories")] --> pages["src/stories<br>written as HTML by the build"]
+  end
+  pages --> board
   worker["service worker<br>offline use"] -.- page
 ```
 
-| Folder       |                                                                 |
-| ------------ | --------------------------------------------------------------- |
-| `src/app/`   | start, state of the game, keyboard and pointer, offline use     |
-| `src/board/` | the wooden board with three.js, and the 2D board                |
-| `src/chess/` | map of the openings, search, PGN and links, Stockfish           |
-| `src/ui/`    | everything around the board                                     |
-| `data/`      | names, frequencies and ratings, made by the scripts in `tools/` |
-| `public/`    | copied as it is: icons, fonts, brand                            |
-| `test/`      | unit tests and browser tests                                    |
+| Folder         |                                                                 |
+| -------------- | --------------------------------------------------------------- |
+| `src/app/`     | start, state of the game, keyboard and pointer, offline use     |
+| `src/board/`   | the wooden board with three.js, and the 2D board                |
+| `src/chess/`   | map of the openings, search, PGN and links, Stockfish           |
+| `src/ui/`      | everything around the board                                     |
+| `src/stories/` | the pages of the Opening Stories                                |
+| `content/`     | the texts of the stories, with sources                          |
+| `data/`        | names, frequencies and ratings, made by the scripts in `tools/` |
+| `public/`      | copied as it is: icons, fonts, brand                            |
+| `test/`        | unit tests and browser tests                                    |
 
 **Publishing** happens by itself. Every change on `main` is linted, tested, built twice to prove that the same sources give the same bytes, and checked in three browser engines. If everything is green, exactly the files that were tested go to GitHub Pages. See [publish.yml](.github/workflows/publish.yml).
 

@@ -1,5 +1,6 @@
 /** /stories/: the contents page. One line per opening, in the order of their history. */
 import { STORIES_LOGO } from '../ui/logo.js';
+import { diagram } from './diagram.js';
 import { markup, template } from './html.js';
 import { lineText } from './line.js';
 import { picture } from './picture.js';
@@ -11,18 +12,26 @@ const COUNT =
     ' ',
   );
 
-const entry = (story, index) => {
-  const photo = story.photos[0];
-  return template`<li class="entry">
+/** A photograph, or the opening on the board. The line says all of it already, so neither is read out. */
+function view(story, index) {
+  if (!story.cover) {
+    return template`<div class="entry__view" aria-hidden="true">${markup(diagram(story.placement))}</div>`;
+  }
+  const sizes = '(max-width: 760px) 84px, 200px';
+  const image = picture(story.cover, { root: './', sizes, lazy: index > 2, decorative: true });
+  return template`<div class="entry__view">${image}</div>`;
+}
+
+const entry = (story, index) =>
+  template`<li class="entry">
 <p class="entry__year">${story.year}</p>
 <div class="entry__text">
 <h2 class="entry__name"><a href="${story.slug}/">${plain(story.name)}</a></h2>
 <p class="entry__tagline">${plain(story.tagline)}</p>
 <p class="entry__moves">${lineText(story.line)}</p>
 </div>
-${photo && template`<div class="entry__photo">${picture(photo, { root: './', sizes: '(max-width: 760px) 84px, 200px', lazy: index > 2, decorative: true })}</div>`}
+${view(story, index)}
 </li>`;
-};
 
 export function contentsPage(stories, site) {
   const number = COUNT[stories.length] || stories.length;
@@ -32,6 +41,7 @@ export function contentsPage(stories, site) {
     {
       kind: 'contents',
       root: '../',
+      diagrams: true,
       path,
       type: 'website',
       title: `${SERIES}: ${MOTTO.toLowerCase()} | Arcline`,

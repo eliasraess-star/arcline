@@ -60,6 +60,14 @@ What a path looks like is decided in one place, `meaning.js`. The key in the car
 
 `library.js` gathers search, pasted games, links and PGN. `parse(text)` returns `null` when the text is a search, otherwise `{line, ply, problem}`. A `problem` has a sentence for people; `line` holds as much of the game as could be read. Links are described in `links.js`; both of their forms have to stay readable for ever.
 
+## Opening Stories
+
+Each story is a file in `content/stories/`: text, people, variations, games, photographs and sources, no markup. `model.js` reads it and stops the build if a move is illegal or a source is missing. `tools/build-stories.js` writes one HTML page per story, a contents page and the sitemap, so everything can be read without JavaScript.
+
+The boards on these pages are the ones from `src/board/`. `viewers.js` creates a single one and moves it to the game somebody is looking at; until then a printed diagram stands there.
+
+After adding a story or a photograph, run `node tools/build-story-pictures.js`. It makes the link previews and the light copies of the photographs.
+
 ## The page works offline
 
 `tools/build-worker.js` writes a list of all files with their SHA-256 fingerprints into the service worker (`src/app/sw.js`). A file is stored only if its bytes match. The page itself is asked from the network first, so an update shows at the next visit, and files of an old version stay until no window uses them any more.

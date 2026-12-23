@@ -143,7 +143,7 @@ export default {
     },
   ],
   notes: [
-    'I like the Caro-Kann because of its solid structure. The pawns are stable, and the bishop on c8 gets out.',
+    'I like its solid structure. The pawns stay stable, and the bishop on c8 still gets out.',
   ],
   photos: [
     {

@@ -85,7 +85,7 @@ try {
     write(`public/og/${name}.jpg`, await page.screenshot({ type: 'jpeg', quality: 84 }));
   };
   await print('stories', SERIES, null);
-  for (const story of stories) await print(story.slug, plain(story.name), story.photos[0]);
+  for (const story of stories) await print(story.slug, plain(story.name), story.cover);
 
   for (const photo of stories.flatMap((story) => story.photos)) {
     const source = inline(`public/stories/${photo.file}`);

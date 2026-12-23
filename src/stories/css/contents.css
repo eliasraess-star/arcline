@@ -83,13 +83,17 @@
   color: var(--soft);
   font: 400 0.8125rem/1.5 var(--sans);
 }
-.entry__photo {
+.entry__view {
   grid-column: 11 / -1;
   align-self: start;
   margin-top: 8px;
   overflow: hidden;
 }
-.entry__photo img {
+.entry__view .diagram {
+  display: block;
+  border: 1px solid var(--ink);
+}
+.entry__view img {
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: 50% 25%;
@@ -104,12 +108,12 @@
     text-decoration-color: currentcolor;
     text-underline-offset: 0.12em;
   }
-  .entry:hover .entry__photo img {
+  .entry:hover .entry__view img {
     transform: scale(1.035);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .entry__photo img {
+  .entry__view img {
     transition: none;
   }
 }
@@ -138,7 +142,7 @@
     margin-top: 8px;
     font-size: 1.0625rem;
   }
-  .entry__photo {
+  .entry__view {
     grid-column: 2;
     margin-top: 4px;
   }

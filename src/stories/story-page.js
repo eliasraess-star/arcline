@@ -175,15 +175,14 @@ export function storyPage(story, next, site) {
     return photo;
   };
   const faces = new Set(story.people.map(({ photo }) => photo));
-  const free = story.photos.filter(({ id }) => !faces.has(id));
-  const cover = free.shift() || story.photos[0];
+  const free = story.photos.filter((photo) => !faces.has(photo.id) && photo !== story.cover);
   const path = `stories/${story.slug}/`;
   const name = plain(story.name);
   const description = `${plain(story.tagline)} The story of the ${name}, and its famous games to play through on the board.`;
   const share = site.share(story);
 
   // Order matters: the source marks are numbered as the page is written
-  const head = opener(story, cover, notes);
+  const head = opener(story, story.cover, notes);
   const parts = [];
   const tell = (id) => {
     for (const section of story.sections.filter((s) => s.id === id)) {

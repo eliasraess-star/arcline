@@ -58,6 +58,9 @@ export function readStory(data) {
   story.variations = (data.variations || []).map((v, i) => readVariation(story, v, i));
   story.games = (data.games || []).map((g, i) => readGame(story, g, i));
   story.people = data.people || [];
+  // The large photograph: one that does not stand beside a person further down, if there is one
+  const faces = new Set(story.people.map(({ photo }) => photo));
+  story.cover = story.photos.find(({ id }) => !faces.has(id)) || story.photos[0] || null;
   story.notes = data.notes && data.notes.length ? data.notes : null;
   story.order = Number(/\d{3,4}/.exec(data.year)?.[0]) || 9999;
   return story;
