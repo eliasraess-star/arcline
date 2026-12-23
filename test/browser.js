@@ -25,12 +25,18 @@ const CHROMIUM = [
 ];
 const NOISE = /GPU stall due to ReadPixels|GL Driver Message|WEBGL_debug_renderer_info/;
 
+/** Firefox only draws in 3D without a graphics card if it is told to, and if it has a screen. */
+const FIREFOX = {
+  headless: !process.env.DISPLAY,
+  firefoxUserPrefs: { 'webgl.force-enabled': true, 'security.sandbox.content.level': 0 },
+};
+
 /** Starts a browser: chromium, firefox or webkit. BROWSER sets the default. */
 export function launch(kind = process.env.BROWSER || 'chromium') {
   return playwright[kind].launch({
     executablePath: process.env.CHROMIUM || undefined,
     args: kind === 'chromium' ? CHROMIUM : [],
-    firefoxUserPrefs: kind === 'firefox' ? { 'webgl.force-enabled': true } : undefined,
+    ...(kind === 'firefox' && FIREFOX),
   });
 }
 
