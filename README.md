@@ -41,13 +41,15 @@ The shares count rated games from the [open Lichess database](https://database.l
 
 ## Keys
 
-| Key                               |                           |
-| --------------------------------- | ------------------------- |
-| Click, or `e` `2` and `e` `4`     | move a piece              |
-| <kbd>Enter</kbd>                  | play the most played move |
-| <kbd>,</kbd> <kbd>.</kbd>         | back, forward             |
-| Arrows, <kbd>+</kbd> <kbd>-</kbd> | turn, tilt, zoom          |
-| <kbd>Ctrl</kbd> + <kbd>V</kbd>    | paste a game              |
+| Key                            |                                |
+| ------------------------------ | ------------------------------ |
+| Click, or `e` `2` and `e` `4`  | move a piece                   |
+| <kbd>Enter</kbd>               | play the most played move      |
+| <kbd>,</kbd> <kbd>.</kbd>      | back, forward                  |
+| <kbd>←</kbd> <kbd>→</kbd>      | turn the board                 |
+| <kbd>↑</kbd> <kbd>↓</kbd>      | tilt it, once it has the focus |
+| <kbd>+</kbd> <kbd>-</kbd>      | zoom                           |
+| <kbd>Ctrl</kbd> + <kbd>V</kbd> | paste a game                   |
 
 ## What you need
 

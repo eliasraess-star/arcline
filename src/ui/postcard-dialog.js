@@ -125,8 +125,11 @@ export function createPostcardDialog({ actions, onClose }) {
     close() {
       if (isOpen()) close();
     },
-    /** @param {HTMLCanvasElement} canvas the postcard @param {string} words what it shows */
-    open(canvas, words, hasMoves) {
+    /**
+     * @param {HTMLCanvasElement} canvas the postcard
+     * @param {{words: string, hasMoves: boolean}} about what it shows
+     */
+    open(canvas, { words, hasMoves }) {
       picture.alt = words || 'Postcard';
       picture.src = pictureUrl(canvas);
       link.hidden = !/^https?:/.test(actions.link());

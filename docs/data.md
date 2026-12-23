@@ -23,10 +23,10 @@ A game counts if
 - it is blitz or slower: base time plus 40 times the increment is at least 180 seconds, or it is a correspondence game,
 - no player is a bot.
 
-The month is far too large to read as a whole, so the script takes equal numbers of games from places spread over the file.
+The month is far too large to read as a whole, so the script takes equal numbers of games from 64 places spread over the file. It may be stopped earlier: the places come in an order that covers the whole month at any time. The numbers of the site come from 47 of them, 1.1 million games.
 
 ```bash
-node tools/build-popularity.js count 2026-11 1500000 counts.json   # about an hour
+node tools/build-popularity.js count 2026-11 1500000 counts.json   # 45 minutes
 node tools/build-popularity.js pack counts.json
 ```
 

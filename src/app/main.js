@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { DESIGNS } from '../board/designs.js';
 import { Engine } from '../chess/engine.js';
 import { Library } from '../chess/library.js';
+import { NO_LINK } from '../chess/links.js';
 import { Data } from '../chess/openings.js';
 import { Postcard } from '../ui/postcard.js';
 import { drawLogo, startProblem } from '../ui/start.js';
@@ -17,7 +18,7 @@ import { WEB, loadData, loadJourney, startEngine } from './platform.js';
 import { createPointer } from './pointer.js';
 import { createSound } from './sound.js';
 import { createView } from './view.js';
-import { chosenDesign, openBoard, rememberDesign, switchBoard } from './which-board.js';
+import { chosenDesign, isNews, openBoard, rememberDesign, switchBoard } from './which-board.js';
 
 const FIRST_VISIT = ['e4', 'c5', 'Nf3'];
 const LABELS = { phone: 2, wide: 3 }; // signs on the board at most
@@ -146,7 +147,28 @@ async function boot() {
       if (done && !state.foe) daydream.after(state.game.fen());
       return answer(done);
     });
-  const open = (line, ply) => game.run(async () => game.load(line, ply)).then(answer);
+  /** Whoever opens something else does not wait for a line that is still being played. */
+  let wish = 0;
+  async function instead(job) {
+    const mine = ++wish;
+    await game.finish();
+    return mine === wish ? job() : false; // only the last wish counts
+  }
+  /** Shows somebody's game. The opponent leaves: it would add a move of its own. */
+  const show = (line, ply) =>
+    instead(() =>
+      game.run(async () => {
+        game.load(line, ply);
+        state.foe = 0;
+      }),
+    );
+  const playMoves = (moves, side) =>
+    game.playMoves(moves).then((done) => {
+      if (done && side) scene.face(side);
+      return answer(done);
+    });
+  /** The page loads again, so a line that is being played has to be complete before. */
+  const changeView = (kind, once) => game.finish().then(() => switchBoard(kind, once));
   function better() {
     const rating = engine.ratings(state.line)[state.ply - 1];
     return rating && rating.best ? game.replace(rating.best).then(answer) : nothing;
@@ -154,28 +176,33 @@ async function boot() {
 
   /** A pasted game, move list or link. Says what is wrong with it; false when there is nothing to show. */
   function paste(text) {
-    if (state.busy) return false;
     const read = library.parse(text);
     if (!read) return false;
     const { line, ply, problem } = read;
     if (problem) ui.say(problem.message, { tone: 'problem' });
     if (!line.length) return false;
-    open(line, ply);
+    show(line, ply);
     return true;
   }
 
   let printing = false;
-  let card = null;
+  let shared = null; // what the open dialog shows, whatever happens on the board meanwhile
   async function postcard() {
     if (state.busy || printing) return;
     printing = true;
     try {
       pieces.settle();
       routes.finish();
+      const { line } = state;
       const { name, moves, postEco: eco } = state.view;
+      const link = memory.link();
       const picture = scene.snapshot({ width: 1200, height: 1000 });
-      card = await Postcard.draw({ board: picture, name, moves, eco });
-      ui.postcard(card, [name, eco, moves].filter(Boolean).join(', '));
+      const card = await Postcard.draw({ board: picture, name, moves, eco });
+      shared = { card, line, link };
+      ui.postcard(card, {
+        words: [name, eco, moves].filter(Boolean).join(', '),
+        hasMoves: line.length > 0,
+      });
     } finally {
       printing = false;
     }
@@ -204,15 +231,11 @@ async function boot() {
       jump,
       better,
       paste,
-      line: playLine,
-      open: (moves, { side } = {}) =>
-        game.playMoves(moves).then((done) => {
-          if (done && side) scene.face(side);
-          return answer(done);
-        }),
+      line: (index) => instead(() => playLine(index)),
+      open: (moves, { side } = {}) => instead(() => playMoves(moves, side)),
       flip: () => scene.flip(),
       white: () => scene.white(),
-      view: (kind) => switchBoard(kind),
+      view: changeView,
       design(id) {
         state.design = id;
         scene.dress(id);
@@ -230,10 +253,10 @@ async function boot() {
         remember();
       },
       postcard,
-      copy: () => (card ? Postcard.copy(card) : nothing),
-      picture: () => card,
-      link: memory.link,
-      pgn: () => library.pgn(state.line, { ratings: engine.ratings(state.line) }),
+      copy: () => Postcard.copy(shared.card),
+      picture: () => shared.card,
+      link: () => shared.link,
+      pgn: () => library.pgn(shared.line, { ratings: engine.ratings(shared.line) }),
     },
   });
   const routes = board.routes({
@@ -301,36 +324,38 @@ async function boot() {
   const last = memory.last();
   if (last.engine === false) state.engine = false;
   if (last.sound === false) sound.toggle();
-  const linked = library.decode(location.hash);
-  const shared = linked && linked.line.length ? linked : null;
-  const kept = Array.isArray(last.line) ? last : null;
+  const asked = () => (location.hash.length > 1 ? library.decode(location.hash) || NO_LINK : null);
+  const linked = asked();
+  const kept = last.line ? last : null;
+  const first = linked && linked.line.length && !(kept && memory.isAt(kept)) ? linked : kept;
   try {
-    const { line, ply } = shared || kept || { line: FIRST_VISIT };
+    const { line, ply } = first || { line: FIRST_VISIT, ply: FIRST_VISIT.length };
     game.load(line); // checks all moves, also those ahead of the position
-    game.load(line, Math.max(0, Math.min(line.length, ply ?? line.length)));
+    game.load(line, ply);
   } catch {
     game.load(FIRST_VISIT);
   }
+  if (!linked) memory.begunWith(state);
+  else if (linked.problem) memory.address();
   // The same game as last time: the opponent is still there. Somebody else's link starts without one
   if (kept && opponent.valid(last.foe) && kept.line.join() === state.line.join()) {
     state.foe = last.foe;
     state.side = last.side === 'b' ? 'b' : 'w';
   }
   addEventListener('hashchange', () => {
-    const target = library.decode(location.hash);
-    if (!target || state.busy) return;
-    if (target.problem) ui.say(target.problem.message, { tone: 'problem' });
-    if (!target.line.length) return;
+    const { line, ply, problem } = asked() || memory.unnamed();
+    if (problem) ui.say(problem.message, { tone: 'problem' });
+    if (problem && !line.length) return memory.address();
     daydream.stop();
     ui.closeAll();
-    open(target.line, target.ply);
+    show(line, ply);
   });
 
   view.card();
   scene.resize();
   scene.setInsets(ui.insets(), true);
   scene.onFrame(() => ui.compass(scene.azimuth()));
-  board.onLost = () => switchBoard('2d', true);
+  board.onLost = () => changeView('2d', true);
   if (state.foe) opponent.greet();
   scene.start();
   body.classList.remove('is-loading');
@@ -339,8 +364,8 @@ async function boot() {
 
   if (linked && linked.problem) {
     ui.say(linked.problem.message, { tone: 'problem' });
-  } else if (reason) {
-    ui.say('3D is not available in this browser, so you see the flat board.');
+  } else if (reason && isNews(reason)) {
+    ui.say('3D is not available in this browser, so you see the flat board.', { then: ui.intro });
   } else {
     ui.intro();
   }

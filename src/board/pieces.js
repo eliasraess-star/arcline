@@ -17,7 +17,7 @@ const KNIGHT_HOP = 0.9;
 const FLY = 1.35;
 const LANDED = 0.016; // below this height a piece stands on the board as far as the eye can tell
 /** Room beside the board, in squares: one row of captured pieces from the start, two when needed. */
-const ONE_ROW = 1.05;
+export const ONE_ROW = 1.05;
 const TWO_ROWS = 1.75;
 const ROW = 8;
 
@@ -245,6 +245,7 @@ export function createPieces(stage, set, { reduced = false } = {}) {
     rearrange() {
       settle();
       arrange();
+      makeRoom();
       stage.touchShadows();
     },
     at: (square) => board.get(square) || null,

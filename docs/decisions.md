@@ -20,6 +20,8 @@ Choices that may look odd at first sight, and the reasons for them.
 
 **The rating is fetched when the site is published.** Asking Chess.com from the page would hand every visitor's address to a third party, and the content security policy would need a hole.
 
+**Looking at a game sends the opponent away.** A pasted game or a link shows exactly the moves it holds. An opponent would add one of its own.
+
 **Links have two forms.** Short lines stay readable for people. Long ones are packed, with a length and a checksum, because messengers cut and change long addresses. What is broken is explained instead of silently showing another position.
 
 **Sounds are calculated.** The knock of wood is two hundred lines of physics instead of a recording: smaller, free of licences, and never quite the same twice.

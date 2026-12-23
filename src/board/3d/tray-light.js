@@ -20,15 +20,19 @@ export function createTrayLight({ reduced, onFrame }) {
     now.lerp(goal, k);
     uniforms.uTrayLight.value += (bright - light) * k;
     const left = goal.clone().sub(now).length() + Math.abs(bright - uniforms.uTrayLight.value);
-    if (left < 0.004) {
-      now.copy(goal);
-      uniforms.uTrayLight.value = bright;
-    }
+    if (left < 0.004) settle();
     return true;
   });
 
+  function settle() {
+    now.copy(goal);
+    uniforms.uTrayLight.value = bright;
+  }
+
   return {
     uniforms,
+    /** Without waiting for the light to get there. */
+    settle,
     /** @param {{x: number, z: number}[]} places where dark pieces stand beside the board */
     shineOn(places) {
       bright = places.length ? 1 : 0;

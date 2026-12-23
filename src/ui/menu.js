@@ -9,17 +9,7 @@ import { createPicks, isPick } from './picks.js';
 import { createSearch } from './search.js';
 
 /** @param {object} o see ui.js. storiesUrl leads to the page with all stories */
-export function createMenu({
-  sheets,
-  opener,
-  lines,
-  search,
-  actions,
-  isBusy,
-  say,
-  journey,
-  storiesUrl,
-}) {
+export function createMenu({ sheets, opener, lines, search, actions, say, journey, storiesUrl }) {
   const sheet = sheets.add({
     id: 'menu',
     label: 'Openings',
@@ -41,7 +31,7 @@ export function createMenu({
   const choose = (run, told) => {
     sheets.shut(true);
     if (told) say(told, { tone: 'problem' }); // only part of the game could be read
-    if (run && !isBusy()) run();
+    if (run) run();
   };
   const field = createSearch({
     head,

@@ -118,7 +118,6 @@ function create({
     lines,
     search,
     actions,
-    isBusy,
     say,
     journey,
     storiesUrl,
@@ -299,9 +298,9 @@ function create({
       ...(title ? [boxOf(title)] : []),
       boxOf(compass.node),
     ],
-    postcard: (canvas, words) => {
+    postcard: (canvas, about) => {
       sheets.shut(false);
-      postcard.open(canvas, words, !!view && view.line.length > 0);
+      postcard.open(canvas, about);
     },
     say,
     promote: promotion.choose,

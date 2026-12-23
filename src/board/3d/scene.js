@@ -194,6 +194,15 @@ export function createScene({ container, reduced = false, mobile = false, design
     if (loop.running()) loop.redraw(); // never show an empty picture
   }
 
+  /* --- The picture for the postcard --- */
+  let posing = false;
+  let room = 0;
+  function pose(on) {
+    posing = on;
+    if (view.tall() && self.onFormat) self.onFormat();
+    trayLight.settle();
+  }
+
   /* --- Listening --- */
   const off = new AbortController();
   const listen = (target, event, f) => target.addEventListener(event, f, { signal: off.signal });
@@ -261,14 +270,15 @@ export function createScene({ container, reduced = false, mobile = false, design
       }
     },
     /** Room beside the frame for captured pieces, in squares. */
-    setRoom(room) {
+    setRoom(next) {
+      room = next;
       if (view.setRoom(room)) refit();
     },
-    /** Where dark pieces stand beside the board. */
     dress(id) {
       board.dress(id);
       loop.invalidate();
     },
+    /** Where dark pieces stand beside the board. */
     shineOn(places) {
       trayLight.shineOn(places);
       loop.wake();
@@ -282,7 +292,8 @@ export function createScene({ container, reduced = false, mobile = false, design
     azimuth: view.azimuth,
     /** 1 just after an input, 0 when everything stands still: calm motion fades with it. */
     life: view.life,
-    tall: view.tall,
+    /** Captured pieces stand in front and behind. In the picture for the postcard they never do. */
+    tall: () => view.tall() && !posing,
     size: () => ({ ...size }),
     project: view.project,
     ray: (x, y) => view.ray(x, y, canvas),
@@ -302,11 +313,13 @@ export function createScene({ container, reduced = false, mobile = false, design
     },
     snapshot({ width = 1200, height = 1000 } = {}) {
       const { near, far } = scene.fog;
+      pose(true);
       freshShadows();
       try {
         const finest = mobile ? 1.5 : 2;
-        return takeSnapshot({ renderer, scene, setFog, finest }, { width, height });
+        return takeSnapshot({ renderer, scene, setFog, finest, room }, { width, height });
       } finally {
+        pose(false);
         Object.assign(scene.fog, { near, far });
         applySize();
         loop.redraw(); // at once, otherwise the board flashes

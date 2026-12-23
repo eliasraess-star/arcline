@@ -206,6 +206,11 @@ export function createScene({ container, reduced = false, mobile = false, design
       const target = picture.getContext('2d');
       paintBackdrop(target, width, height);
       const best = layout({ width, height, inset: { top: 0, right: 0, bottom: 0, left: 0 } });
+      // Captured pieces stand where there is room in the picture, not where there is in the window
+      const own = plan;
+      const reseat = () => own.ahead !== best.ahead && self.onFormat && self.onFormat();
+      plan = best;
+      reseat();
       paint(target, {
         view: viewOf(best, 0),
         still: best.unit,
@@ -214,6 +219,8 @@ export function createScene({ container, reduced = false, mobile = false, design
         woodLayer: surface.board(best.unit),
         marks: false,
       });
+      plan = own;
+      reseat();
       return picture;
     },
     dispose() {

@@ -12,9 +12,13 @@ export function createMessages(parent = document.body) {
   region.setAttribute('role', 'status');
   let timer = 0;
   let time = 0;
+  let next = null;
   const close = () => {
     clearTimeout(timer);
     region.textContent = '';
+    const then = next;
+    next = null;
+    if (then) then();
   };
   const wait = () => {
     clearTimeout(timer);
@@ -27,11 +31,13 @@ export function createMessages(parent = document.body) {
 
   /**
    * @param {string} text
-   * @param {{tone?: 'note'|'problem', action?: {label: string, run: Function}}} [options]
+   * @param {{tone?: 'note'|'problem', action?: {label: string, run: Function}, then?: Function}} [options]
+   *   then: what follows when the line has gone
    */
-  function say(text, { tone = 'note', action } = {}) {
+  function say(text, { tone = 'note', action, then = null } = {}) {
     close();
     if (!text) return;
+    next = then;
     setAttribute(region, 'aria-live', tone === 'problem' ? 'assertive' : 'polite');
     const message = element('div', `message message--${tone}`, region);
     textElement('p', '', message, text);

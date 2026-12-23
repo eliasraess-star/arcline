@@ -19,7 +19,7 @@ Only `src/app/` connects the others. `src/app/main.js` is the place to start rea
 2. `game.js` plays it. It holds the only state of the game (`state.line`, `state.ply`, `state.game`) and makes sure that only one thing happens at a time.
 3. `pieces.js` lets the piece glide. The move already counts; the picture follows, so nobody who is faster has to wait.
 4. `view.js` asks `openings.describe()` for the name and the paths, adds the ratings, and hands the result to the card (`ui.render`) and to the board (`routes.show`).
-5. `memory.js` stores the game and writes the link into the address bar.
+5. `memory.js` stores the game and writes the link into the address bar. `notes.js` is the storage behind it, also where the browser blocks its own.
 
 `view.js` has a second, smaller way: `refresh()` redraws only what depends on ratings, the opponent or a setting. Stockfish's answers arrive there.
 

@@ -44,6 +44,9 @@ const unreadable = (message) => ({
   problem: { code: 'unreadable', ply: 0, move: '', message },
 });
 
+/** For an address that is no link of ours at all */
+export const NO_LINK = unreadable(DAMAGED);
+
 /** What a link says when only its beginning could be read */
 function incomplete(line) {
   const moves = Math.ceil(line.length / 2);
