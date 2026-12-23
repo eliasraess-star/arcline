@@ -222,3 +222,40 @@ export async function settings(app, done) {
     done(`${name}: same game, same board`);
   }
 }
+
+/** The graphics card stops: the board comes back with it, or continues flat, but only for this visit. */
+export async function lost(app, done) {
+  const { page } = app;
+  const card = (action) =>
+    app.evaluate((name) => {
+      const { canvas } = Arcline.app.S;
+      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+      window.loss = window.loss || gl.getExtension('WEBGL_lose_context');
+      window.loss[name]();
+    }, action);
+  await app.load(moves('d4 d5 c4'));
+  await app.play('e6');
+  await app.free();
+  await card('loseContext');
+  await page.waitForTimeout(500);
+  await card('restoreContext');
+  await page.waitForTimeout(700);
+  const bright = await app.evaluate(() => {
+    const picture = Arcline.app.S.snapshot({ width: 200, height: 160 });
+    const { data } = picture.getContext('2d').getImageData(0, 0, 200, 160);
+    return data.filter((value, i) => i % 4 === 0 && value > 120).length;
+  });
+  assert(bright > 2000, `only ${bright} bright points`);
+  assert(await app.play('Nc3'));
+  await app.free();
+  await app.boardIsRight();
+  done('comes back');
+
+  await Promise.all([page.waitForEvent('load'), card('loseContext')]);
+  await app.ready();
+  assert(await app.evaluate(() => Arcline.app.board.flat));
+  assert.deepEqual((await app.state()).line, moves('d4 d5 c4 e6 Nc3'));
+  const kept = await app.evaluate(() => localStorage.getItem('arcline board'));
+  assert.equal(kept, null, 'the next visit is flat as well');
+  done('continues on the flat board');
+}

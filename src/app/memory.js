@@ -5,7 +5,8 @@ export function createMemory({ state, library, sound }) {
   const fragment = () => (state.line.length ? `#${library.encode(state.line, state.ply)}` : '');
 
   return {
-    link: () => location.href.split('#')[0] + fragment(),
+    /** Without ?board=…: whoever opens the link sees the board they like. */
+    link: () => location.origin.replace(/^null$/, 'file://') + location.pathname + fragment(),
 
     /** Storage can be blocked or full, and Safari limits how often the address may change. Both are fine. */
     save() {

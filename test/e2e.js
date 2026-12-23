@@ -1,6 +1,6 @@
 /**
  * Uses the built site like a person would:  npm run build && node test/e2e.js [part]
- * Parts: [start|clicks|phone|flat|castling|promotion|mate|keys|hurry|settings|ceiling|menu|picks|search|game|links|problems|rating|opponent|single]
+ * Parts: [start|clicks|phone|flat|castling|promotion|mate|keys|hurry|settings|lost|ceiling|menu|picks|search|game|links|problems|rating|opponent|single]
  */
 import assert from 'node:assert/strict';
 import { createApp } from './app.js';
@@ -22,6 +22,9 @@ const OPTIONS = {
   single: { file: true },
 };
 
+// three.js tidies up what a lost graphics card has forgotten already
+const HARMLESS = { lost: /object does not belong to this context/ };
+
 for (const name of process.argv[2] ? [process.argv[2]] : Object.keys(PARTS)) {
   const site = await open(OPTIONS[name]);
   const done = (what, detail) =>
@@ -30,7 +33,8 @@ for (const name of process.argv[2] ? [process.argv[2]] : Object.keys(PARTS)) {
     const app = createApp(site.page);
     await app.ready();
     await PARTS[name](app, done, site);
-    assert.deepEqual([...new Set(site.errors)].slice(0, 3), []);
+    const unexpected = site.errors.filter((text) => !HARMLESS[name]?.test(text));
+    assert.deepEqual([...new Set(unexpected)].slice(0, 3), []);
   } finally {
     await site.close();
   }

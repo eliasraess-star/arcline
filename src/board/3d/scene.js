@@ -50,10 +50,9 @@ export function createScene({ container, reduced = false, mobile = false, design
   };
   let studio = null;
   function lightStudio() {
-    const old = studio;
+    // After a lost context the old one is gone already, with everything else on the graphics card
     studio = renderStudio(renderer);
     scene.environment = studio.texture;
-    if (old) old.dispose();
   }
   lightStudio();
 

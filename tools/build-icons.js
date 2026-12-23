@@ -45,7 +45,10 @@ async function drawPreview(browser) {
     bypassCSP: true,
     reducedMotion: 'reduce',
   });
-  await page.addInitScript(() => (window.ARCLINE_FIXED_QUALITY = true));
+  await page.addInitScript(() => {
+    window.ARCLINE_FIXED_QUALITY = true;
+    localStorage.setItem('arcline-intro', 'seen');
+  });
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
   await page.evaluate(() => Arcline.app.ready);
   await page.addStyleTag({
@@ -54,10 +57,10 @@ async function drawPreview(browser) {
       #board, #stage { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important }
       .preview { position: fixed; inset: 0; padding: 0 0 0 72px; display: grid; align-content: center; color: #f4ecdc;
         background: linear-gradient(90deg, rgb(14 9 6 / .82), rgb(14 9 6 / .5) 30%, transparent 52%) }
-      .preview svg { display: block; width: 236px }
-      .preview .wordmark { width: 224px; margin: 8px 0 0 6px }
+      .preview svg { display: block; width: 210px; height: auto; margin: 0 }
+      .preview .wordmark { width: 220px; margin: 16px 0 0 -4px }
       .preview span { font: 400 27px/1.4 'Instrument Sans'; margin-top: 22px; color: #e0d3bd }
-      .preview i { font: italic 400 34px/1.2 Newsreader; margin-top: 30px; color: #e9c98f }`,
+      .preview i { font: italic 400 34px/1.2 Newsreader; margin-top: 20px; color: #e9c98f }`,
   });
   await page.evaluate(
     async ([logo, line]) => {

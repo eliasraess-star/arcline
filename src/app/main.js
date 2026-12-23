@@ -211,7 +211,7 @@ async function boot() {
         }),
       flip: () => scene.flip(),
       white: () => scene.white(),
-      view: switchBoard,
+      view: (kind) => switchBoard(kind),
       design(id) {
         state.design = id;
         scene.dress(id);
@@ -329,7 +329,7 @@ async function boot() {
   scene.resize();
   scene.setInsets(ui.insets(), true);
   scene.onFrame(() => ui.compass(scene.azimuth()));
-  board.onLost = () => switchBoard('2d');
+  board.onLost = () => switchBoard('2d', true);
   if (state.foe) opponent.greet();
   scene.start();
   body.classList.remove('is-loading');

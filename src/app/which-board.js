@@ -13,18 +13,26 @@ function wanted() {
   const asked = new URLSearchParams(location.search).get(PARAMETER);
   if (asked === '2d' || asked === '3d') return asked;
   try {
-    return localStorage.getItem(KEY) || '3d';
+    return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || '3d';
   } catch {
     return '3d';
   }
 }
 
-/** Remembers the choice and starts again with it. The game itself is kept by memory.js. */
-export function switchBoard(kind) {
+/**
+ * Remembers the choice and starts again with it. The game itself is kept by memory.js.
+ * @param {'2d'|'3d'} kind
+ * @param {boolean} [once] only for this visit: the graphics card has given up, nobody has chosen
+ */
+export function switchBoard(kind, once = false) {
   const address = new URL(location.href);
   address.searchParams.delete(PARAMETER);
   try {
-    localStorage.setItem(KEY, kind);
+    if (once) sessionStorage.setItem(KEY, kind);
+    else {
+      sessionStorage.removeItem(KEY);
+      localStorage.setItem(KEY, kind);
+    }
   } catch {
     address.searchParams.set(PARAMETER, kind);
   }

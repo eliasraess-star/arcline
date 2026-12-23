@@ -44,7 +44,7 @@ What a path looks like is decided in one place, `meaning.js`. The key in the car
 
 ### Frames and quality
 
-`loop.js` draws only when something has changed; a resting board costs nothing after a few seconds. `3d/quality.js` measures how long frames take and moves between five levels of picture quality. It goes down at once, and up only while the board rests.
+`loop.js` draws only when something has changed; a board nobody touches sways a little, and after half a minute it stands still and costs nothing. `3d/quality.js` measures how long frames take and moves between five levels of picture quality. It goes down at once, and up only while the board rests.
 
 ### Designs
 
