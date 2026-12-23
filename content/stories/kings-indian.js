@@ -14,7 +14,7 @@ export default {
       id: 'origin',
       title: 'The Brahmin from up country',
       body: [
-        'In the autumn of 1848 a member of the Calcutta Chess Club heard of a man in a distant village who had never been beaten. He looked forward to beating him, and lost. The villager was a Brahmin named Moheschunder Bannerjee. He was fifty or more and hardly knew the European rules, and the club soon gave him a paid post [chronicle].',
+        'The story begins in 1848, when a member of the Calcutta Chess Club was told of a villager nobody could beat. He set out to be the first, and lost. The villager was a Brahmin named Moheschunder Bannerjee. He was fifty or more and hardly knew the European rules, and the club soon gave him a paid post [chronicle].',
         'For years he played against the club’s president, the Scottish barrister John Cochrane, often with a pawn on g6 and the bishop behind it. In one of these games they reached, by another move order, what we call the Four Pawns Attack today, and Moheschunder won it with Black [indian].',
         'Europe was slow to follow. Until the mid-1930s the defence was thought highly suspect. Then three Soviet players, Konstantinopolsky, Boleslavsky and Bronstein, showed how much life was in it [kid].',
       ],

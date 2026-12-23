@@ -62,7 +62,7 @@ export default {
     {
       name: 'Classical Variation',
       moves: 'e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7',
-      text: 'The natural developing move, once so normal that nobody thought of claiming it. White gains space, Black waits for ... c5 [french].',
+      text: 'The natural developing move, so obvious that it never got an inventor’s name. White gains space, Black waits for ... c5 [french].',
     },
     {
       name: 'Tarrasch Variation',
@@ -113,7 +113,7 @@ export default {
       result: '1-0',
       moves:
         'e4 e6 d4 d5 Nc3 Bb4 e5 c5 Bd2 Ne7 Nb5 Bxd2+ Qxd2 O-O c3 b6 f4 Ba6 Nf3 Qd7 a4 Nbc6 b4 cxb4 cxb4 Bb7 Nd6 f5 a5 Nc8 Nxb7 Qxb7 a6 Qf7 Bb5 N8e7 O-O h6 Rfc1 Rfc8 Rc2 Qe8 Rac1 Rab8 Qe3 Rc7 Rc3 Qd7 R1c2 Kf8 Qc1 Rbc8 Ba4 b5 Bxb5 Ke8 Ba4 Kd8 h4',
-      text: 'What the French Defence must fear: no air. Two rooks and the queen behind them on one file have been called Alekhine’s gun ever since [gun]. Alekhine won the tournament three and a half points ahead of Nimzowitsch, who came second [alekhine].',
+      text: 'What the French Defence must fear: no air. Two rooks and the queen behind them on one file: the author Jeremy Silman later named this Alekhine’s gun, after this game [gun]. Alekhine won the tournament three and a half points ahead of Nimzowitsch, who came second [alekhine].',
       moments: [
         { ply: 27, text: 'A knight on d6, deep in Black’s camp.' },
         { ply: 33, text: 'The pawns close in. Black has less room with every move.' },

@@ -14,7 +14,7 @@ export default {
       id: 'origin',
       title: 'Thirtieth of October 1886',
       body: [
-        'The move 1... c6 is older than its name. A player called Withers won with it in Bristol in 1844, and nobody made a fuss [winter]. The plan behind it is best read in a small Berlin weekly, Die Brüderschaft. On 30 October 1886 it printed an analysis by one of its contributors, Horatio Caro, who was counted among the strongest players in the city [bruderschaft].',
+        'The move 1... c6 is older than its name. A player called Withers won with it in Bristol in 1844, and nobody made a fuss [winter]. The plan behind it is best read in a small German weekly, Brüderschaft. On 30 October 1886 it printed an analysis by one of its contributors, Horatio Caro, who was counted among the strongest players in Berlin [bruderschaft].',
         'The French Defence, the paper wrote, was thought to be the safest reply to 1. e4, but White could push on to e5 and press. Caro’s idea was to move the queen’s pawn at once, bring the bishop on c8 into play, and only then make the position firm with ... e6 [bruderschaft]. As a summary of the opening, that still holds.',
       ],
     },
@@ -23,7 +23,7 @@ export default {
       title: 'Who was Kann?',
       body: [
         'The paper headed one of its games “Caro’s Eröffnung”, Caro’s opening. It did not mention anybody called Kann. Yet Marcus Kann of Vienna had played 1... c6 in 1884 and 1885, and Steinitz wrote in 1891 that Kann had first brought it into practice and Caro had analysed it afterwards [winter].',
-        'The double name appears in an article by Curt von Bardeleben in July 1890. It took time to settle: in 1905 a French magazine still called the opening simply “Défense Kann”. Even the Oxford Companion says that the two men’s analysis appeared in Die Brüderschaft side by side. The magazine itself shows Caro alone [winter].',
+        'The double name appears in an article by Curt von Bardeleben in July 1890. It took time to settle: in 1905 a French magazine still called the opening simply “Défense Kann”. Even the Oxford Companion says that both men’s recommendations appeared in Brüderschaft in 1886. The magazine itself shows Caro alone [winter].',
       ],
     },
     {
@@ -152,7 +152,7 @@ export default {
       width: 387,
       height: 534,
       alt: 'Studio portrait of a man with a turned-up moustache, in a tweed jacket and a wide dark tie.',
-      caption: 'Horatio Caro in an undated portrait.',
+      caption: 'Horatio Caro, about 1905.',
       credit: 'Unknown photographer',
       licence: 'Public domain',
       licenceUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
@@ -171,7 +171,7 @@ export default {
     {
       id: 'bruderschaft',
       title: 'Zur Theorie der Eröffnungen',
-      publisher: 'Die Brüderschaft, Berlin, no. 44, 30 October',
+      publisher: 'Brüderschaft, Brunswick (Braunschweig), no. 44, 30 October',
       year: 1886,
       url: 'https://archive.org/details/jbc.bj.uj.edu.pl.NDIGCZAS017812_1886_044',
     },

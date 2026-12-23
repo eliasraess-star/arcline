@@ -23,7 +23,7 @@ export default {
       id: 'name',
       title: 'The Sicilian game',
       body: [
-        'The name appears in the manuscripts of Greco, in the early seventeenth century, as the “Sicilian Game”. When the opening came back into play in England, at the end of the eighteenth century, it was called Mortemar. Jacob Sarratt restored the older name in his book of 1813 [murray], and it has stayed ever since.',
+        'The name appears in the manuscripts of Greco, in the early seventeenth century, as the “Sicilian Game”. English players rediscovered the opening shortly before 1800 and called it Mortemar. Jacob Sarratt restored the older name in his book of 1813 [murray], and it has stayed ever since.',
       ],
     },
     {
@@ -39,7 +39,7 @@ export default {
     {
       name: 'Louis-Charles de La Bourdonnais',
       years: '1795 or 1797 – 1840',
-      text: 'Heir to an old estate, he lost his money in a building speculation and lived from chess at the Café de la Régence in Paris. In London, after seven hours against McDonnell, he would play all comers for half a crown until long after midnight [labourdonnais].',
+      text: 'He came from a noble family, but a failed building venture took his fortune, and he lived from chess at the Café de la Régence in Paris. In London he could play McDonnell for seven hours and then sit down with anyone who had half a crown, far into the night [labourdonnais].',
     },
     {
       name: 'Miguel Najdorf',

@@ -39,7 +39,7 @@ export default {
     {
       name: 'Ruy López de Segura',
       years: 'c. 1530 – c. 1580',
-      text: 'Church business took him to Rome in 1559, and the players there found that they still had much to learn. For nearly twenty years he was the first player of Spain. King Philip II gave him a golden chain with a rook hanging from it [murray]. The dates of his life are only estimates [lopez].',
+      text: 'Church business took him to Rome in 1559, where he beat the local players. At home nobody in Spain was thought stronger for almost two decades. King Philip II gave him a golden chain with a rook hanging from it [murray]. The dates of his life are only estimates [lopez].',
     },
     {
       name: 'Carl Jaenisch',

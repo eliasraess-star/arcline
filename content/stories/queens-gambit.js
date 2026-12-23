@@ -7,7 +7,7 @@ export default {
   moves: 'd4 d5 c4',
   names: ["Queen's Gambit", 'Slav Defense', 'Semi-Slav Defense', 'Tarrasch Defense'],
   year: 'c. 1500',
-  tagline: 'An offer that is almost always returned, and has been for five centuries.',
+  tagline: 'An offer that is hardly an offer, and has been argued over for five centuries.',
   lead: 'White offers a pawn on the second move and fully expects to get it back. The Queen’s Gambit is less a sacrifice than a question about the centre. Players have been answering it since the queen first learnt to cross the whole board [murray].',
   sections: [
     {
@@ -87,7 +87,7 @@ export default {
         },
         {
           ply: 28,
-          text: 'White’s queen has needed two moves to reach e2. Black has used the time: both bishops now look at the white king.',
+          text: 'White’s queen has needed two moves to reach e2. Black has used the time: both bishops now point at the wing where White is about to castle.',
         },
         {
           ply: 44,
@@ -140,7 +140,7 @@ export default {
       height: 292,
       alt: 'Two men in dark suits sit at a chess board. A third stands between them, behind the table.',
       caption: 'Alekhine, the arbiter Carlos Querencio and Capablanca in Buenos Aires, 1927.',
-      credit: 'Unknown photographer, Argentine press',
+      credit: 'Unknown photographer',
       licence: 'Public domain (Argentina, PD-AR-Photo)',
       licenceUrl: 'https://commons.wikimedia.org/wiki/Template:PD-AR-Photo',
       source: 'https://commons.wikimedia.org/wiki/File:Alekhine_Capablanca_WCC_1927.jpg',

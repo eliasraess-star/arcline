@@ -23,7 +23,7 @@ export default {
       title: 'Plain, quiet, Italian',
       body: [
         'Giuoco Piano means “quiet game”, or more literally “plain game” [italian]. For Salvio, in the early seventeenth century, it was any opening without a gambit. The narrower meaning, with the black bishop on c5, dates only from Lolli’s great folio of 1763 [murray].',
-        '“Italian Game” sounds older than it is. English writers hardly used it before the late twentieth century. It has since become the common roof for everything that follows 3. Bc4 [italian].',
+        '“Italian Game” sounds older than it is. English writers hardly used it before the late twentieth century. It has since become the umbrella name for everything that follows 3. Bc4 [italian].',
       ],
     },
     {
@@ -119,11 +119,11 @@ export default {
         },
         {
           ply: 43,
-          text: 'The rook takes on e7. Queen, both rooks and knight can all be captured, and it does not help Black [hastings].',
+          text: 'The rook takes on e7. Queen, both rooks and knight all stand under attack, and it does not help Black [hastings].',
         },
         {
           ply: 45,
-          text: 'If the king takes, the queen falls with check. If the queen takes, Black is mated [hastings].',
+          text: 'If the king takes, the queen falls with check. If the queen takes, the rook on c8 falls with check, and White comes out at least a piece ahead.',
         },
         { ply: 49, text: 'The final check. Black’s chair stayed empty.' },
       ],

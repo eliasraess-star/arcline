@@ -14,7 +14,7 @@ export default {
       id: 'origin',
       title: 'Strong like a storm',
       body: [
-        'Ruy López gave the opening a large place in his book of 1561, but in his hands it was still a careful affair [murray]. Greco won brilliant games with it in the early seventeenth century, and in the nineteenth it was everywhere: Staunton’s handbook of 1847 spent 109 of its 343 opening pages on it [wiki].',
+        'Ruy López gave the opening a large place in his book of 1561, but in his hands it was still a careful affair [murray]. Games with it turn up under Greco’s name in the early seventeenth century, and in the nineteenth it was everywhere: Staunton’s handbook of 1847 spent 109 of its 343 opening pages on it [wiki].',
         'Then players learned to defend. In the first six matches for the world championship it appeared just once [wiki]. A Danish author, Andreas Nissen, was disgusted. The King’s Gambit “roars like a storm”, he wrote in 1919, and modern masters were too timid to play it. A boy named Bent Larsen found that book at home, did not wish to be a coward, and played the gambit until about 1952 [gambit].',
       ],
     },
@@ -106,7 +106,7 @@ export default {
       sources: ['common', 'immortal'],
     },
     {
-      title: 'The Game That Made Fischer Angry',
+      title: 'The Game That Prompted a Bust',
       white: 'Boris Spassky',
       black: 'Bobby Fischer',
       place: 'Mar del Plata',
