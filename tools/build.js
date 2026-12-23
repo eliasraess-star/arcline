@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
+import { favicon } from './logo-tile.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -50,7 +51,9 @@ const shared = {
 };
 
 const page = (parts) => {
-  let html = read('src/index.html').replaceAll('{{url}}', SITE);
+  let html = read('src/index.html')
+    .replaceAll('{{url}}', SITE)
+    .replace('{{favicon}}', `data:image/svg+xml,${encodeURIComponent(favicon())}`);
   for (const [name, value] of Object.entries(parts)) {
     html = html.replace(`{{${name}}}`, () => value);
   }

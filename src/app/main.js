@@ -5,7 +5,7 @@ import { Data } from '../chess/openings.js';
 import { Engine } from '../chess/engine.js';
 import { Library } from '../chess/library.js';
 import { Postcard } from '../ui/postcard.js';
-import { Sound } from './sound.js';
+import { createSound } from './sound.js';
 import { UI } from '../ui/ui.js';
 const START = ['e4', 'c5', 'Nf3'];
 const PAUSE = 260;
@@ -47,7 +47,7 @@ async function boot() {
   const [json, evals] = await Promise.all([loadData('atlas'), loadData('evals')]);
   const D = Data.create(json, Chess);
   const L = Library.create({ json, data: D, Chess });
-  const A = Sound.create();
+  const A = createSound();
   const st = {
     game: new Chess(),
     line: [],
