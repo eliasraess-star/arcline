@@ -1,14 +1,40 @@
 {
   "name": "arcline",
+  "version": "1.0.0",
   "private": true,
-  "license": "GPL-3.0-or-later",
+  "type": "module",
   "description": "Chess openings as glowing paths on a wooden board.",
+  "author": "Elias Raess (https://www.linkedin.com/in/elias-raess)",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://eliasraess-star.github.io/arcline/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eliasraess-star/arcline.git"
+  },
+  "bugs": "https://github.com/eliasraess-star/arcline/issues",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node tools/build.js",
-    "test": "node test/all.js",
-    "start": "node tools/serve.js"
+    "start": "node tools/serve.js",
+    "lint": "eslint . && prettier --check .",
+    "format": "eslint --fix . && prettier --write .",
+    "test": "node test/run.js",
+    "test:unit": "node test/run.js unit",
+    "test:e2e": "node test/run.js e2e"
+  },
+  "dependencies": {
+    "chess.js": "0.10.3",
+    "three": "0.128.0"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "@eslint/js": "10.0.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "meshoptimizer": "1.3.0",
+    "playwright": "1.63.0",
+    "prettier": "3.10.3"
   }
 }

@@ -1,26 +1,223 @@
-// Setzt alles zu einer einzigen index.html zusammen:  node tools/build.js
-const fs=require('fs'),path=require('path'),R=path.resolve(__dirname,'..'),raw=f=>fs.readFileSync(path.join(R,f)),rd=f=>raw(f).toString('utf8').trim();
-const URL='https://eliasraess-star.github.io/arcline/';           // nur für die Vorschau geteilter Links
-const MODULES=['data','library','scene','slim','pieces','routes','postcard','engine','sound','ceiling','ui','main'];
-const js=MODULES.map(m=>'/* ==== '+m+'.js ==== */\n'+rd('src/'+m+'.js')).join('\n\n'),css=rd('src/style.css');
-const three=rd('vendor/three/three.min.js'),chess=rd('vendor/chess.js'),atlas=rd('data/atlas.json'),evals=rd('data/evals.json');
-// MIT, OFL und GPL verlangen, dass ihr Text mitreist. Die Seite wird auch einzeln weitergegeben, darum steckt er darin
-const licences=[['Arcline and Stockfish: GPL-3.0','LICENSE'],['three.js: MIT','vendor/three/LICENSE'],['Newsreader: OFL-1.1','vendor/fonts/Newsreader-OFL.txt'],['Instrument Sans: OFL-1.1','vendor/fonts/InstrumentSans-OFL.txt']].map(([n,f])=>'==== '+n+' ====\n\n'+rd(f)).join('\n\n\n');
-const fish=rd('vendor/stockfish/stockfish-19-lite-single.js'),wasm=raw('vendor/stockfish/stockfish-19-lite-single.wasm').toString('base64');
-// Schriften, auf die gebrauchten Zeichen gekürzt (vendor/fonts/README.md)
-const face=(family,file,style,weight,range)=>`@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${raw('vendor/fonts/'+file).toString('base64')}) format("woff2")${range?';unicode-range:'+range:''}}`;
-const fonts=[face('Instrument Sans','instrument-sans.woff2','normal','400 700'),
-  face('Newsreader','newsreader-italic.woff2','italic','200 800','U+0000-00FF,U+2000-22FF'),face('Newsreader','newsreader-italic-ext.woff2','italic','200 800','U+0100-017F')].join('\n');
+/**
+ * Builds the site into dist/:  npm run build
+ *
+ *   dist/index.html + assets/   web build, small first load, large parts on demand
+ *   dist/arcline.html           everything in one file, runs from a double click
+ *
+ * Same sources and same package-lock.json give the same bytes.
+ */
+import { createHash } from 'node:crypto';
+import {
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import * as esbuild from 'esbuild';
 
-for(const [n,s] of [['Module',js],['three.js',three],['chess.js',chess],['atlas.json',atlas],['evals.json',evals],['Stockfish',fish],['Lizenzen',licences]])if(/<\/script|<!--/i.test(s))throw new Error(n+' enthält ein verbotenes Tag');
-if(/<\/style/i.test(css))throw new Error('style.css enthält </style');
-for(const [n,s,mark] of [['chess.js',chess,'Redistribution and use'],['three.js',three,'SPDX-License-Identifier: MIT'],['Stockfish',fish,'License: GPLv3']])if(!s.includes(mark))throw new Error('Lizenzhinweis fehlt: '+n);
-if(!rd('src/slim.js').includes("STAMP='"+require('../vendor/meshopt/stamp')(rd('src/pieces.js'))+"'"))throw new Error('src/slim.js ist veraltet: node vendor/meshopt/bake.js');
-JSON.parse(atlas);JSON.parse(evals);
-new Function(js);new Function(chess);
-let out=rd('src/template.html').split('{{url}}').join(URL);
-for(const [k,v] of [['/*{{fonts}}*/',fonts],['/*{{style.css}}*/',css],['{{atlas.json}}',atlas],['{{evals.json}}',evals],['/*{{three.js}}*/',three],['/*{{chess.js}}*/',chess],['/*{{modules}}*/',js],['{{licences}}',licences],['{{engine.js}}',fish],['{{engine.wasm}}',wasm]]){
-  if(out.split(k).length!==2)throw new Error('Platzhalter '+k);out=out.replace(k,()=>v)}
-const remote=out.replace(three,'').replace(fish,'').match(/(src|href)=["']https?:[^"']+/g);if(remote)throw new Error('lädt von aussen: '+remote.join(' '));
-fs.writeFileSync(path.join(R,'index.html'),out+'\n');
-console.log('index.html',(Buffer.byteLength(out)/1024).toFixed(0)+' KB');
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+const SITE = 'https://eliasraess-star.github.io/arcline/'; // only for link previews
+const TARGET = ['chrome89', 'firefox89', 'safari15'];
+const ENGINE = 'engine-19.0.2';
+
+const file = (name) => path.join(ROOT, name);
+const read = (name) => readFileSync(file(name), 'utf8').trim();
+const hash = (data) => createHash('sha256').update(data).digest('hex').slice(0, 10);
+const emit = (name, data) => {
+  const to = path.join(DIST, name);
+  mkdirSync(path.dirname(to), { recursive: true });
+  writeFileSync(to, data);
+};
+
+const DATA = { atlas: read('data/atlas.json'), evals: read('data/evals.json') };
+const STOCKFISH = 'vendor/stockfish/stockfish-19-lite-single';
+
+const shared = {
+  absWorkingDir: ROOT,
+  bundle: true,
+  minify: true,
+  target: TARGET,
+  charset: 'utf8',
+  logLevel: 'warning',
+  legalComments: 'none',
+};
+
+const page = (parts) => {
+  let html = read('src/index.html').replaceAll('{{url}}', SITE);
+  for (const [name, value] of Object.entries(parts)) {
+    html = html.replace(`{{${name}}}`, () => value);
+  }
+  const open = /\{\{\w+\}\}/.exec(html);
+  if (open) throw new Error(`Nothing for ${open[0]}`);
+  return `${html}\n`;
+};
+const policy = (rules) =>
+  Object.entries({
+    'default-src': "'none'",
+    'base-uri': "'none'",
+    'form-action': "'none'",
+    ...rules,
+  })
+    .map(([name, value]) => `${name} ${value}`)
+    .join('; ');
+
+async function buildWeb() {
+  const assets = { engine: `${ENGINE}/stockfish.js` };
+  for (const [name, text] of Object.entries(DATA)) {
+    assets[name] = `${name}-${hash(text)}.json`;
+    emit(`assets/${assets[name]}`, text);
+  }
+  cpSync(file('public/engine/stockfish.js'), path.join(DIST, 'assets', ENGINE, 'stockfish.js'), {
+    recursive: true,
+  });
+  cpSync(
+    file(`${STOCKFISH}.js`),
+    path.join(DIST, 'assets', ENGINE, `${path.basename(STOCKFISH)}.js`),
+  );
+  cpSync(file(`${STOCKFISH}.wasm`), path.join(DIST, 'assets', ENGINE, 'stockfish.wasm'));
+
+  const { metafile } = await esbuild.build({
+    ...shared,
+    entryPoints: { app: 'src/app/main.js', style: 'src/ui/index.css' },
+    outdir: 'dist/assets',
+    entryNames: '[name]-[hash]',
+    chunkNames: '[name]-[hash]',
+    assetNames: '[name]-[hash]',
+    format: 'esm',
+    splitting: true,
+    metafile: true,
+    loader: { '.woff2': 'file' },
+    define: { __WEB__: 'true', __ASSETS__: JSON.stringify(assets) },
+  });
+  const made = Object.entries(metafile.outputs);
+  const of = (entry) => made.find(([, o]) => o.entryPoint === entry)[0].replace('dist/', '');
+  const app = of('src/app/main.js');
+  const board = of('src/board/board3d.js');
+  const style = of('src/ui/index.css');
+
+  emit(
+    'index.html',
+    page({
+      csp: policy({
+        'script-src': "'self' 'wasm-unsafe-eval'",
+        'worker-src': "'self'",
+        'style-src': "'self'",
+        'font-src': "'self'",
+        'img-src': "'self' data: blob:",
+        'manifest-src': "'self'",
+        'connect-src': "'self'",
+      }),
+      styles: [
+        `<link rel="stylesheet" href="${style}">`,
+        '<link rel="manifest" href="manifest.webmanifest">',
+        '<link rel="apple-touch-icon" href="icons/icon-180.png">',
+        `<link rel="modulepreload" href="${board}">`,
+        ...['atlas', 'evals'].map(
+          (n) => `<link rel="preload" as="fetch" crossorigin href="assets/${assets[n]}">`,
+        ),
+      ].join('\n'),
+      scripts: `<script type="module" src="${app}"></script>`,
+    }),
+  );
+
+  // The service worker keeps the first list at once and the engine later
+  const core = readdirSync(path.join(DIST, 'assets'))
+    .filter((name) => statSync(path.join(DIST, 'assets', name)).isFile())
+    .map((name) => `assets/${name}`);
+  const engine = readdirSync(path.join(DIST, 'assets', ENGINE)).map(
+    (name) => `assets/${ENGINE}/${name}`,
+  );
+  const { outputFiles } = await esbuild.build({
+    ...shared,
+    entryPoints: ['src/app/sw.js'],
+    write: false,
+    define: { __CORE__: JSON.stringify(core), __ENGINE__: JSON.stringify(engine) },
+  });
+  emit('sw.js', outputFiles[0].text);
+}
+
+async function buildSingle() {
+  const inline = async (entry, options) =>
+    (
+      await esbuild.build({ ...shared, entryPoints: [entry], write: false, ...options })
+    ).outputFiles[0].text.trim();
+  const js = await inline('src/app/main.js', {
+    format: 'iife',
+    logOverride: { 'empty-import-meta': 'silent' },
+    define: { __WEB__: 'false', __ASSETS__: '{}' },
+  });
+  const css = await inline('src/ui/index.css', { loader: { '.woff2': 'dataurl' } });
+  // MIT, OFL and GPL want their text to travel along, and this file is passed on by itself
+  const licences = [
+    ['Arcline and Stockfish: GPL-3.0', 'LICENSE'],
+    ['three.js: MIT', 'node_modules/three/LICENSE'],
+    ['chess.js: BSD-2-Clause', 'node_modules/chess.js/LICENSE'],
+    ['Newsreader: OFL-1.1', 'vendor/fonts/Newsreader-OFL.txt'],
+    ['Instrument Sans: OFL-1.1', 'vendor/fonts/InstrumentSans-OFL.txt'],
+  ]
+    .map(([name, from]) => `==== ${name} ====\n\n${read(from)}`)
+    .join('\n\n\n');
+  const text = (id, body, type = 'text/plain') => {
+    if (/<\/script|<!--/i.test(body)) throw new Error(`${id} contains a forbidden tag`);
+    return `<script type="${type}" id="${id}">${body}</script>`;
+  };
+  emit(
+    'arcline.html',
+    page({
+      csp: policy({
+        'script-src': "'unsafe-inline' 'wasm-unsafe-eval' blob:",
+        'worker-src': 'blob:',
+        'style-src': "'unsafe-inline'",
+        'font-src': 'data:',
+        'img-src': 'data: blob:',
+        'connect-src': "'none'",
+      }),
+      styles: `<style>${css}</style>`,
+      scripts: [
+        text('atlas-data', DATA.atlas, 'application/json'),
+        text('evals-data', DATA.evals, 'application/json'),
+        `<script>${js.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')}</script>`,
+        text('licences', licences),
+        text('engine-js', read(`${STOCKFISH}.js`)),
+        text('engine-wasm', readFileSync(file(`${STOCKFISH}.wasm`)).toString('base64')),
+      ].join('\n'),
+    }),
+  );
+}
+
+function report() {
+  const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
+  const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  const first = [
+    'index.html',
+    ...[...html.matchAll(/(?:href|src)="(assets\/[^"]+)"/g)].map((m) => m[1]),
+  ];
+  const size = first.reduce(
+    (sum, name) => sum + gzipSync(readFileSync(path.join(DIST, name))).length,
+    0,
+  );
+  console.log(`dist/index.html    first load ${kb(size)} compressed (without fonts)`);
+  console.log(`dist/arcline.html  ${kb(statSync(path.join(DIST, 'arcline.html')).size)}`);
+}
+
+export async function build() {
+  rmSync(DIST, { recursive: true, force: true });
+  mkdirSync(DIST, { recursive: true });
+  for (const name of readdirSync(file('public'))) {
+    if (!['fonts', 'engine'].includes(name)) {
+      cpSync(file(`public/${name}`), path.join(DIST, name), { recursive: true });
+    }
+  }
+  await buildWeb();
+  await buildSingle();
+  report();
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await build();

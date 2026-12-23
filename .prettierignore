@@ -1,0 +1,6 @@
+dist/
+vendor/
+data/
+src/board/slim.js
+package-lock.json
+LICENSE
