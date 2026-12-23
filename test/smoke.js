@@ -61,7 +61,7 @@ async function stories({ page, errors, close }) {
     );
     await page.goto(story);
     const seen = await page.evaluate(async () => {
-      await Promise.all([...document.fonts].map((font) => font.loaded.catch(() => {})));
+      await document.fonts.ready;
       return {
         heading: document.querySelector('h1').textContent.trim(),
         length: document.querySelector('main').textContent.length,
