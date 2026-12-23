@@ -66,12 +66,17 @@
   .game__head {
     break-after: avoid;
   }
+  /* Otherwise the tips of a title at the top of a page are printed at the foot of the one before */
+  h2,
+  h3 {
+    padding-top: 1.5mm;
+    line-height: 1.2;
+  }
   figure,
   .game__head,
   .person,
   .line,
   .entry,
-  .plate,
   .sources li {
     break-inside: avoid;
   }
@@ -80,41 +85,23 @@
     widows: 3;
   }
 
-  /* The dark plate becomes a diagram in ink */
+  /* The boards show the opening until somebody plays, and the diagram at the top has shown that already */
   .viewer__board {
-    position: static;
-    grid-column: 1 / 6;
+    display: none;
   }
+  .viewer,
   .viewer__side {
-    grid-column: 6 / -1;
-  }
-  .plate {
     display: block;
-    max-height: none;
-    aspect-ratio: auto;
-    background: none;
   }
-  .plate .diagram {
-    --light: #fff;
-    --dark: #d9c9ac;
-    --line: #1c1512;
-    display: block;
-    width: 100%;
-    height: auto;
-    max-width: none;
-    border: 0.6pt solid #1c1512;
-    outline: 0;
+  .opener figure {
+    width: auto;
+    margin-inline: 0;
   }
-  .plate.is-alive .diagram {
-    opacity: 1;
-    visibility: visible;
-  }
-  .plate .diagram .white {
-    fill: #fff;
-  }
-  .plate .diagram .black {
-    fill: #1c1512;
-    stroke: none;
+  .opener .diagram,
+  .opener img {
+    width: auto;
+    max-width: 100%;
+    height: 88mm;
   }
   .score {
     line-height: 1.6;
