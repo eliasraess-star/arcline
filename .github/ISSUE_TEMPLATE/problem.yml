@@ -1,0 +1,23 @@
+name: Something is wrong
+description: A mistake on the board, in a name, or anything that does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link of the position
+      description: The button «Share» copies it.
+      placeholder: https://eliasraess-star.github.io/arcline/#e4.c5.Nf3
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      placeholder: Safari on an iPhone 15
+    validations:
+      required: true

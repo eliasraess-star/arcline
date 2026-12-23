@@ -364,9 +364,6 @@ async function boot() {
       render();
     },
   });
-  if (WEB && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
 }
 
 if (WEB) goOffline();

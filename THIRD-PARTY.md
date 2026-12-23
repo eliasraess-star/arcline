@@ -4,15 +4,14 @@ What Arcline contains or was made with, and where the licence texts are. The sin
 
 ## In the site
 
-| Part                                                                                                                                                            | Version        | Licence       | Where                                                        |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------- | ------------------------------------------------------------ |
-| [Stockfish](https://github.com/official-stockfish/Stockfish), as [Stockfish.js](https://github.com/nmrugg/stockfish.js) (lite, single-threaded)                 | 19.0.2         | GPL-3.0       | `vendor/stockfish/`, the unmodified npm build, `Copying.txt` |
-| [three.js](https://github.com/mrdoob/three.js)                                                                                                                  | 0.128.0 (r128) | MIT           | npm package `three`                                          |
-| [chess.js](https://github.com/jhlywa/chess.js)                                                                                                                  | 0.10.3         | BSD-2-Clause  | npm package `chess.js`                                       |
-| [Newsreader](https://github.com/productiontype/Newsreader) and [Instrument Sans](https://github.com/Instrument/instrument-sans), reduced to the characters used | v26, v4        | OFL-1.1       | `public/fonts/`, licences in `vendor/fonts/`                 |
-| [Opening names](https://github.com/lichess-org/chess-openings) of Lichess                                                                                       | 6a6f2315       | CC0-1.0       | `data/openings/`, `data/atlas.json`                          |
-| Move frequencies, counted from the [Lichess game database](https://database.lichess.org/)                                                                       | see below      | CC0-1.0       | `data/popularity.json`                                       |
-| Photographs of the Opening Stories                                                                                                                              |                | see each page | `public/stories/`; author, source and licence on every page  |
+| Part                                                                                                                                                            | Version        | Licence      | Where                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------ | ------------------------------------------------------------ |
+| [Stockfish](https://github.com/official-stockfish/Stockfish), as [Stockfish.js](https://github.com/nmrugg/stockfish.js) (lite, single-threaded)                 | 19.0.2         | GPL-3.0      | `vendor/stockfish/`, the unmodified npm build, `Copying.txt` |
+| [three.js](https://github.com/mrdoob/three.js)                                                                                                                  | 0.128.0 (r128) | MIT          | npm package `three`                                          |
+| [chess.js](https://github.com/jhlywa/chess.js)                                                                                                                  | 0.10.3         | BSD-2-Clause | npm package `chess.js`                                       |
+| [Newsreader](https://github.com/productiontype/Newsreader) and [Instrument Sans](https://github.com/Instrument/instrument-sans), reduced to the characters used | v26, v4        | OFL-1.1      | `public/fonts/`, licences in `vendor/fonts/`                 |
+| [Opening names](https://github.com/lichess-org/chess-openings) of Lichess                                                                                       | 6a6f2315       | CC0-1.0      | `data/openings/`, `data/atlas.json`                          |
+| Move frequencies, counted from the [Lichess game database](https://database.lichess.org/)                                                                       | see below      | CC0-1.0      | `data/popularity.json`                                       |
 
 `data/evals.json` was calculated for this project with Stockfish 19. `data/popularity.json` was counted for this project; [docs/data.md](docs/data.md) says from which month and which games.
 

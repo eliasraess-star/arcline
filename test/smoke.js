@@ -18,7 +18,10 @@ const done = (what) => console.log(`ok  ${what}`);
 /** Starts the app, plays the recommended move with the keyboard and finds an opening despite a typo. */
 async function board({ page, errors, close }, name) {
   try {
-    await page.evaluate(() => Arcline.app.ready);
+    await page.evaluate(async () => {
+      while (!window.Arcline) await new Promise((next) => setTimeout(next, 50)); // WebKit is early
+      await Arcline.app.ready;
+    });
     const before = await page.evaluate(() => {
       const { state } = Arcline.app;
       return { ply: state.ply, name: state.view.name, flat: Boolean(state.view.flat) };

@@ -140,6 +140,13 @@ function createCounter(counted) {
   return { add, result };
 }
 
+/** 0 32 16 48 8 …: wherever the count is stopped, its places lie all over the month. n: a power of 2 */
+function spread(n) {
+  const digits = Math.log2(n);
+  const turned = (i) => [...i.toString(2).padStart(digits, '0')].reverse().join('');
+  return Array.from({ length: n }, (_, i) => parseInt(turned(i), 2));
+}
+
 async function count(month, wanted, file) {
   const state = existsSync(file)
     ? readFile(file)
@@ -148,9 +155,7 @@ async function count(month, wanted, file) {
   const counter = createCounter(state.positions);
   const size = sizeOfMonth(month);
   const share = Math.ceil(wanted / PLACES);
-  const missing = Array.from({ length: PLACES }, (_, i) => i).filter(
-    (place) => !state.places.includes(place),
-  );
+  const missing = spread(PLACES).filter((place) => !state.places.includes(place));
 
   /** All games of one place are fetched before they are counted, so a lost connection spoils nothing */
   async function take(place) {

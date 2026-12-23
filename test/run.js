@@ -26,7 +26,7 @@ function allChecks() {
     .map((name) => ({
       name: name.replace(/(\.test)?\.js$/, ''),
       args: [name],
-      browser: /from '(\./browser\.js|playwright)'/.test(read(name)),
+      browser: /from '(playwright|.\/browser.js)'/.test(read(name)),
     }));
   // e2e.js names its parts in its first comment: [start|search|…]
   const parts = /\[([\w|-]+\|[\w|-]+)\]/.exec(read('e2e.js'))[1].split('|');

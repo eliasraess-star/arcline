@@ -1,4 +1,9 @@
-# Arcline
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/arcline-light.svg" />
+    <img src="public/brand/arcline-dark.svg" alt="Arcline" height="56" />
+  </picture>
+</h1>
 
 **Chess openings as glowing paths on a wooden board.** Pick a move, watch it, see what comes next.
 
@@ -17,9 +22,9 @@ I wanted to see openings and understand them instead of memorising lists of move
 - **Opponent.** Play on against theory and Stockfish, at three levels.
 - **Search.** By name, ECO code or moves, typos included: `najdrof`, `B90`, `e4 c5`.
 - **Your games.** Paste a PGN anywhere on the page. The curve shows where the game turned.
-- **Opening Stories.** Every opening has a story: where it comes from, who made it famous, and its great games to replay on the board. With sources.
 - **Share.** Every position has its own link, and a postcard with a picture of it.
-- **Works everywhere.** Without 3D graphics there is a flat board. Offline, Arcline runs as an installed app, or as [one single file](https://eliasraess-star.github.io/arcline/arcline.html) that you can save and open with a double click.
+- **Your board.** 3D or 2D, in walnut, ash, forest or slate.
+- **Works everywhere.** Without 3D graphics the flat board appears by itself. Offline, Arcline runs as an installed app, or as [one single file](https://eliasraess-star.github.io/arcline/arcline.html) that you can save and open with a double click.
 
 And if you play the Queen's Gambit and then keep still for a moment, look up.
 
@@ -32,7 +37,7 @@ And if you play the Queen's Gambit and then keep still for a moment, look up.
 | Dotted path       | theory: the variation has a name but is hardly ever played                    |
 | Brass star        | the first choice of Stockfish. It can be on any path, or on a move of its own |
 
-The shares count rated games from the [open Lichess database](https://database.lichess.org/), both players rated 1800 or higher. How they were counted is in [docs/data.md](docs/data.md).
+The shares count rated games from the [open Lichess database](https://database.lichess.org/), blitz or slower, both players rated 1800 or higher. How they were counted is in [docs/data.md](docs/data.md).
 
 ## Keys
 
@@ -46,11 +51,11 @@ The shares count rated games from the [open Lichess database](https://database.l
 
 ## What you need
 
-|                      | From version                                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------- |
-| Chrome, Edge         | 89                                                                                        |
-| Firefox              | 89                                                                                        |
-| Safari, iPhone, iPad | 15, and 16.4 for Stockfish, which needs [WebAssembly SIMD](https://caniuse.com/wasm-simd) |
+|                      | From version                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| Chrome, Edge         | 93                                                                                          |
+| Firefox              | 98                                                                                          |
+| Safari, iPhone, iPad | 15.4, and 16.4 for Stockfish, which needs [WebAssembly SIMD](https://caniuse.com/wasm-simd) |
 
 WebGL draws the 3D board; without it the 2D board appears by itself. The first visit loads about half a megabyte. Stockfish follows only when a position has to be calculated.
 
@@ -62,7 +67,6 @@ There is no account, no tracking and no cookie. The page talks to no server but 
 
 - Only games from the normal starting position: no set-up positions, no Chess960 or other variants.
 - The ratings are quick judgements of a small Stockfish. In sharp positions a thorough analysis may see it differently.
-- Twelve openings have a story so far.
 - The shares describe how strong amateurs play online. Grandmasters choose differently.
 - Tested automatically in Chromium, Firefox and WebKit on Linux, not on every phone.
 
@@ -94,21 +98,18 @@ flowchart LR
     app <--> ui["src/ui<br>card, menus, postcard"]
     app <--> board["src/board<br>3D or 2D"]
   end
-  content[("content/stories<br>texts and games")] --> stories["src/stories<br>story pages"]
-  stories --> board
   worker["service worker<br>offline use"] -.- page
 ```
 
-| Folder         |                                                                    |
-| -------------- | ------------------------------------------------------------------ |
-| `src/app/`     | start, state of the game, keyboard and pointer, offline use        |
-| `src/board/`   | the wooden board with three.js, and the 2D board                   |
-| `src/chess/`   | map of the openings, search, PGN and links, Stockfish              |
-| `src/ui/`      | everything around the board                                        |
-| `src/stories/` | layout of the Opening Stories; the texts are in `content/stories/` |
-| `data/`        | names, frequencies and ratings, made by the scripts in `tools/`    |
-| `public/`      | copied as it is: icons, fonts, photographs                         |
-| `test/`        | unit tests and browser tests                                       |
+| Folder       |                                                                 |
+| ------------ | --------------------------------------------------------------- |
+| `src/app/`   | start, state of the game, keyboard and pointer, offline use     |
+| `src/board/` | the wooden board with three.js, and the 2D board                |
+| `src/chess/` | map of the openings, search, PGN and links, Stockfish           |
+| `src/ui/`    | everything around the board                                     |
+| `data/`      | names, frequencies and ratings, made by the scripts in `tools/` |
+| `public/`    | copied as it is: icons, fonts, brand                            |
+| `test/`      | unit tests and browser tests                                    |
 
 **Publishing** happens by itself. Every change on `main` is linted, tested, built twice to prove that the same sources give the same bytes, and checked in three browser engines. If everything is green, exactly the files that were tested go to GitHub Pages. See [publish.yml](.github/workflows/publish.yml).
 

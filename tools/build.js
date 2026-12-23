@@ -26,7 +26,7 @@ import { favicon } from './logo-tile.js';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const SITE = 'https://eliasraess-star.github.io/arcline/'; // only for link previews
-const TARGET = ['chrome89', 'firefox89', 'safari15'];
+const TARGET = ['chrome93', 'firefox98', 'safari15.4']; // the versions the README promises
 const ENGINE = 'engine-19.0.2';
 
 const file = (name) => path.join(ROOT, name);

@@ -42,7 +42,7 @@ export function createTools({ card, tooltip, run, isBusy }) {
     }),
     openings: add('openings', {
       label: 'Openings',
-      tip: 'Openings: search, picks, stories',
+      tip: 'Openings: search and picks',
       word: 'Openings',
       always: true,
     }),
