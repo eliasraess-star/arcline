@@ -7,7 +7,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { LOGO } from '../src/ui/logo.js';
+import { LOGO, WORDMARK } from '../src/ui/logo.js';
 import { ROOT, serve } from '../test/browser.js';
 import { logoTile } from './logo-tile.js';
 
@@ -31,7 +31,7 @@ async function drawIcons(browser) {
   };
   for (const size of [192, 512]) {
     await draw('icon', size, logoTile());
-    await draw('maskable', size, logoTile({ margin: 15, radius: 0 })); // the system cuts a circle out of it
+    await draw('maskable', size, logoTile({ width: 38, radius: 0 })); // the system cuts a circle out of it
   }
   await draw('icon', 180, logoTile({ radius: 0 })); // iOS rounds the corners itself
   await page.close();
@@ -54,10 +54,10 @@ async function drawPreview(browser) {
       #board, #stage { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important }
       .preview { position: fixed; inset: 0; padding: 0 0 0 72px; display: grid; align-content: center; color: #f4ecdc;
         background: linear-gradient(90deg, rgb(14 9 6 / .82), rgb(14 9 6 / .5) 30%, transparent 52%) }
-      .preview svg { width: 74px; margin-bottom: 30px }
-      .preview b { font: italic 400 116px/1 Newsreader; letter-spacing: -.02em }
-      .preview span { font: 400 27px/1.4 'Instrument Sans'; margin-top: 26px; color: #e0d3bd }
-      .preview i { font: italic 400 34px/1.2 Newsreader; margin-top: 14px; color: #e9c98f }`,
+      .preview svg { display: block; width: 236px }
+      .preview .wordmark { width: 224px; margin: 8px 0 0 6px }
+      .preview span { font: 400 27px/1.4 'Instrument Sans'; margin-top: 22px; color: #e0d3bd }
+      .preview i { font: italic 400 34px/1.2 Newsreader; margin-top: 30px; color: #e9c98f }`,
   });
   await page.evaluate(
     async ([logo, line]) => {
@@ -65,7 +65,7 @@ async function drawPreview(browser) {
       app.load(line);
       document.body.insertAdjacentHTML(
         'beforeend',
-        `<div class="preview">${logo}<b>Arcline</b><i>by Elias Raess</i><span>Chess openings as glowing<br>paths on a wooden board</span></div>`,
+        `<div class="preview">${logo}<i>by Elias Raess</i><span>Chess openings as glowing<br>paths on a wooden board</span></div>`,
       );
       app.S.resize();
       app.S.setInsets({ left: 430, right: 0, top: 0, bottom: 0 }, true);
@@ -73,14 +73,14 @@ async function drawPreview(browser) {
       await document.fonts.ready;
       await new Promise((done) => setTimeout(done, 1500));
     },
-    [LOGO, LINE],
+    [LOGO + WORDMARK, LINE],
   );
   save('og.jpg', await page.screenshot({ type: 'jpeg', quality: 88, scale: 'css' }));
   server.close();
 }
 
 mkdirSync(path.join(PUBLIC, 'icons'), { recursive: true });
-save('logo.svg', `${LOGO}\n`);
+save('logo.svg', `${LOGO.replace('currentColor', '#25160f')}\n`);
 const browser = await chromium.launch();
 try {
   await drawIcons(browser);
