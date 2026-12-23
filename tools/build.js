@@ -32,6 +32,7 @@ const ENGINE = 'engine-19.0.2';
 const file = (name) => path.join(ROOT, name);
 const read = (name) => readFileSync(file(name), 'utf8').trim();
 const hash = (data) => createHash('sha256').update(data).digest('hex').slice(0, 10);
+const integrity = (text) => `sha256-${createHash('sha256').update(text).digest('base64')}`;
 const emit = (name, data) => {
   const to = path.join(DIST, name);
   mkdirSync(path.dirname(to), { recursive: true });
@@ -124,12 +125,16 @@ async function buildWeb() {
   const early = new Set(chunksOf(of('src/board/board3d.js')));
   early.delete(app);
   const style = of('src/ui/index.css');
+  // The data sets off before the program has arrived. Not with <link rel="preload">: Safari would
+  // load it a second time, and so would every browser as soon as the service worker is there
+  const data = Object.fromEntries(Object.keys(DATA).map((n) => [n, `assets/${assets[n]}`]));
+  const start = `var arclineData=${JSON.stringify(data)};for(const n in arclineData)(arclineData[n]=fetch(arclineData[n])).catch(()=>{})`;
 
   emit(
     'index.html',
     page({
       csp: policy({
-        'script-src': "'self' 'wasm-unsafe-eval'",
+        'script-src': `'self' 'wasm-unsafe-eval' '${integrity(start)}'`,
         'worker-src': "'self'",
         'style-src': "'self'",
         'font-src': "'self'",
@@ -138,13 +143,11 @@ async function buildWeb() {
         'connect-src': "'self'",
       }),
       styles: [
+        `<script>${start}</script>`,
         `<link rel="stylesheet" href="${style}">`,
         '<link rel="manifest" href="manifest.webmanifest">',
         '<link rel="apple-touch-icon" href="icons/icon-180.png">',
         ...[...early].map((name) => `<link rel="modulepreload" href="${name}">`),
-        ...Object.keys(DATA).map(
-          (n) => `<link rel="preload" as="fetch" crossorigin href="assets/${assets[n]}">`,
-        ),
       ].join('\n'),
       scripts: `<script type="module" src="${app}"></script>`,
     }),
@@ -242,10 +245,7 @@ async function buildSingle() {
 function report() {
   const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
   const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
-  const first = [
-    'index.html',
-    ...[...html.matchAll(/(?:href|src)="(assets\/[^"]+)"/g)].map((m) => m[1]),
-  ];
+  const first = ['index.html', ...[...html.matchAll(/"(assets\/[^"]+)"/g)].map((m) => m[1])];
   const size = first.reduce(
     (sum, name) => sum + gzipSync(readFileSync(path.join(DIST, name))).length,
     0,

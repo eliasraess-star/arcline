@@ -15,6 +15,9 @@ const start = (options) =>
   process.env.WEBDRIVER ? connect(kind, options) : open({ kind, ...options });
 const done = (what) => console.log(`ok  ${what}`);
 
+// WebKit says so about modules it has used, and lists them twice, although it asks only once
+const HARMLESS = /\.js was preloaded using link preload but not used/;
+
 /** Starts the app, plays the recommended move with the keyboard and finds an opening despite a typo. */
 async function board({ page, errors, close }, name) {
   try {
@@ -28,6 +31,11 @@ async function board({ page, errors, close }, name) {
     });
     assert.equal(before.name, 'Sicilian Defense');
     done(`${name}: ${before.flat ? '2D' : '3D'} board`);
+    const twice = await page.evaluate(() => {
+      const names = performance.getEntriesByType('resource').map((entry) => entry.name);
+      return names.filter((file, i) => /\.json$/.test(file) && names.indexOf(file) !== i);
+    });
+    assert.deepEqual(twice, [], 'data loaded twice');
 
     await page.evaluate(() => {
       const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
@@ -46,7 +54,8 @@ async function board({ page, errors, close }, name) {
     await page.evaluate(() => document.querySelector('[role=option]').click());
     await until(page, () => /Najdorf/.test(Arcline.app.state.view.name));
     done(`${name}: search`);
-    assert.deepEqual(errors, []);
+    const unexpected = errors.filter((text) => !HARMLESS.test(text));
+    assert.deepEqual(unexpected, []);
     return before;
   } finally {
     await close();
@@ -86,7 +95,8 @@ async function until(page, condition) {
   assert.fail(`In vain: ${condition}`);
 }
 
-await board(await start(), 'start page');
+const { flat: isFlat } = await board(await start(), 'start page');
+assert(!isFlat, 'no 3D board');
 if (!process.env.WEBDRIVER) {
   const { flat } = await board(await start({ three: false }), 'without WebGL');
   assert(flat);

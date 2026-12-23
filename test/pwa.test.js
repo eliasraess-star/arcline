@@ -180,6 +180,12 @@ const untilActive = (tab, names) =>
     );
   });
 
+/** After a first visit: exactly these files are stored, and the worker answers from now on. */
+async function untilReady(tab, names) {
+  await untilStored(tab, names);
+  await untilActive(tab, names);
+}
+
 /** A check that hangs has failed. */
 const test = (name, job) => check(name, { timeout: 60_000 }, job);
 
@@ -191,7 +197,7 @@ describe('the stand-in', { concurrency: 4 }, () => {
     await tab.goto(`${new URL('/', site.url)}`); // before the first visit there is a store of another project
     await tab.evaluate(() => caches.open('somebody else'));
     assert.equal((await open(tab, site.url)).title, 'Board a');
-    await untilStored(tab, core('a'));
+    await untilReady(tab, core('a'));
     const names = asked().filter((name) => name.startsWith('assets/'));
     assert.equal(names.length, new Set(names).size, `loaded twice: ${names}`);
     assert(await tab.evaluate(() => caches.has('somebody else')));
@@ -207,7 +213,7 @@ describe('the stand-in', { concurrency: 4 }, () => {
   test('new version: there on the next visit, the old files go', async (t) => {
     const { site, tab } = await setUp(t, await release('a'));
     await open(tab, site.url);
-    await untilStored(tab, core('a'));
+    await untilReady(tab, core('a'));
     site.root = await release('b');
     const seen = await open(tab, site.url);
     assert.deepEqual([seen.title, seen.version], ['Board b', 'b']);
@@ -217,7 +223,7 @@ describe('the stand-in', { concurrency: 4 }, () => {
   test('slow network: the stored page first, the new version one visit later', async (t) => {
     const { site, tab } = await setUp(t, await release('a', PATIENCE));
     await open(tab, site.url);
-    await untilStored(tab, core('a'));
+    await untilReady(tab, core('a'));
     site.root = await release('b', PATIENCE);
     site.trouble = (name) => (name === '' ? wait(PATIENCE + 4500) : null);
     const seen = await open(tab, site.url);
@@ -239,7 +245,7 @@ describe('the stand-in', { concurrency: 4 }, () => {
   test('several windows: an old one keeps its files until it is closed', async (t) => {
     const { site, context, tab } = await setUp(t, await release('a'));
     await open(tab, site.url);
-    await untilStored(tab, core('a'));
+    await untilReady(tab, core('a'));
     site.root = await release('b'); // from now on part-a.js is gone from the server
     const second = await context.newPage();
     assert.equal((await open(second, site.url)).version, 'b');
@@ -273,7 +279,7 @@ describe('the stand-in', { concurrency: 4 }, () => {
   test('half a page and server errors: the stored page', async (t) => {
     const { site, tab } = await setUp(t, await release('a'));
     await open(tab, site.url);
-    await untilStored(tab, core('a'));
+    await untilReady(tab, core('a'));
     site.trouble = async (name, response) => {
       if (name) return false;
       response.writeHead(200, { 'content-type': 'text/html', 'content-length': 5000 });
@@ -289,7 +295,7 @@ describe('the stand-in', { concurrency: 4 }, () => {
   test('sign-in pages, redirects and missing pages are shown and never stored', async (t) => {
     const { site, tab, offline } = await setUp(t, await release('a'));
     await open(tab, site.url);
-    await untilStored(tab, core('a'));
+    await untilReady(tab, core('a'));
     site.trouble = (name, response) =>
       response
         .writeHead(200, { 'content-type': 'text/html' })
@@ -311,7 +317,7 @@ describe('the stand-in', { concurrency: 4 }, () => {
     const a = await release('a');
     const { site, tab } = await setUp(t, a);
     await open(tab, site.url);
-    await untilStored(tab, core('a'));
+    await untilReady(tab, core('a'));
     // While a version is being published the server may already have the new list and still the old page
     site.root = await release('b');
     const page = path.join(site.root, 'index.html');
@@ -338,7 +344,7 @@ describe('the stand-in', { concurrency: 4 }, () => {
     const story = `${site.url}stories/ruy-lopez/`;
     await open(tab, story); // the very first visit, no service worker yet
     const read = ['stories/photos/morphy.jpg', 'stories/ruy-lopez/index.html'];
-    await untilStored(tab, [...core('a'), ...read]);
+    await untilReady(tab, [...core('a'), ...read]);
     offline();
     assert.deepEqual((await open(tab, story)).title, 'ruy-lopez a');
     assert.equal((await open(tab, `${site.url}stories/caro-kann/`)).title, 'Not here');
@@ -360,7 +366,7 @@ describe('the stand-in', { concurrency: 4 }, () => {
     await t.test('when used', async (t) => {
       const { site, tab } = await setUp(t, root);
       await open(tab, site.url);
-      await untilStored(tab, core('a'));
+      await untilActive(tab, core('a'));
       await tab.evaluate(() => fetch('assets/engine-1/engine.wasm').then((r) => r.text()));
       await untilStored(tab, [...core('a'), 'assets/engine-1/engine.wasm']);
     });

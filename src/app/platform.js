@@ -13,11 +13,14 @@ export const WEB = __WEB__;
 const asset = (name) => new URL(__ASSETS__[name], import.meta.url);
 const embedded = (id) => document.getElementById(id).textContent;
 
+/** Requests that a line in the head of the page has sent already, see tools/build.js */
+const { arclineData: underway = {} } = window;
+
 /** Data files: 'atlas' (positions and names), 'evals' (precomputed ratings), 'popularity' and 'stories'. */
 export async function loadData(name) {
   if (!WEB) return JSON.parse(embedded(`${name}-data`));
   return loadPart(async () => {
-    const response = await fetch(asset(name));
+    const response = await (underway[name] || fetch(asset(name)));
     if (!response.ok) throw new Error(`${name}: ${response.status}`);
     return response.json();
   });
