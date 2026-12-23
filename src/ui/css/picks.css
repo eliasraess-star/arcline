@@ -1,0 +1,142 @@
+/* «Elias' Picks»: two openings, the road to 1300 and a way to get in touch */
+.picks {
+  margin: 0 var(--pad);
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--rule);
+}
+.pick {
+  padding-top: 10px;
+}
+.pick + .pick {
+  padding-top: 16px;
+}
+.pick__play {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2rem;
+}
+.pick__play::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4px -10px -2px;
+  border-radius: 8px;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.pick__play::after {
+  content: '';
+  position: absolute;
+  inset: -6px -10px;
+}
+.pick__play:active::before {
+  opacity: 0.09;
+}
+.pick__name {
+  font: italic 400 1.375rem/1.75rem var(--serif);
+  letter-spacing: -0.008em;
+}
+/* The colour he plays: a hollow or a filled dot, and the word */
+.pick__side {
+  display: flex;
+  align-items: center;
+  color: var(--soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.pick__side::before {
+  content: '';
+  width: 0.5625rem;
+  height: 0.5625rem;
+  margin-right: 6px;
+  border: 1.25px solid var(--ink);
+  border-radius: 50%;
+}
+.pick__side--black::before {
+  background: var(--ink);
+}
+.pick__why {
+  margin-top: 1px;
+  line-height: 1.3125rem;
+  text-wrap: pretty;
+}
+
+.road {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.road__title {
+  font: italic 400 1.375rem/1.75rem var(--serif);
+  letter-spacing: -0.008em;
+}
+.road__meter {
+  position: relative;
+  height: 1px;
+  margin: 16px 0 7px;
+  background: var(--rule);
+}
+.road__meter::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  width: 1px;
+  height: 7px;
+  background: var(--soft);
+}
+.road__done {
+  position: absolute;
+  inset: -1px 0 0;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.9s var(--ease);
+}
+.road__best {
+  position: absolute;
+  bottom: -3px;
+  width: 1px;
+  height: 7px;
+  background: var(--soft);
+}
+.road__numbers {
+  display: flex;
+  justify-content: space-between;
+  min-height: 1.25rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.road__now {
+  font-weight: 600;
+}
+.road__goal {
+  color: var(--soft);
+}
+.road__note {
+  min-height: 1.125rem;
+  margin-bottom: 10px;
+  color: var(--soft);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+.picks__talk {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  line-height: 1.3125rem;
+}
+.picks__talk .text-link {
+  font-size: inherit;
+}
+@media (hover: hover) {
+  .pick__play:hover::before {
+    opacity: 0.055;
+  }
+}

@@ -1,0 +1,113 @@
+# Checks every change, and publishes it from main if everything is green.
+# What the browsers check is exactly what is published: the site is built once and handed on.
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5,17 * * *' # twice a day, for the rating
+    - cron: '41 3 * * 1' # every Monday, to notice when something around the project has changed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Lint, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      # The runs for the rating go no further if the live site already shows it
+      go: ${{ github.event.schedule != '23 5,17 * * *' || steps.journey.outputs.changed == 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run test:unit
+      - name: Ask Chess.com for the rating
+        id: journey
+        run: node tools/fetch-journey.js
+      - name: Build twice and compare every byte
+        run: |
+          npm run build
+          mv dist "$RUNNER_TEMP/first"
+          npm run build
+          diff --recursive "$RUNNER_TEMP/first" dist
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  browsers:
+    name: ${{ matrix.browser }} ${{ matrix.part }}
+    needs: build
+    if: needs.build.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium]
+        part: [1, 2, 3, 4, 5, 6]
+        include: # the most important things in the other two engines
+          - browser: firefox
+          - browser: webkit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
+      - name: Install the browser
+        run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}
+      - run: mkdir dist && tar --extract --file "$RUNNER_TEMP/artifact.tar" --directory dist
+      - name: Check
+        env:
+          JOBS: 2
+        run: |
+          if [ "${{ matrix.browser }}" = chromium ]
+          then node test/run.js e2e --shard=${{ matrix.part }}/6
+          else node test/smoke.js ${{ matrix.browser }}
+          fi
+
+  publish:
+    name: Publish
+    needs: [build, browsers]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

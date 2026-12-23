@@ -1,2 +1,22 @@
+/* One file per part of the page. Order matters only for contrast.css, which comes last. */
 @import './fonts.css';
-@import './style.css';
+@import './css/base.css';
+@import './css/stage.css';
+@import '../board/board.css';
+@import './css/start.css';
+@import './css/card.css';
+@import './css/moves.css';
+@import './css/verdict.css';
+@import './css/routes.css';
+@import './css/curve.css';
+@import './css/stops.css';
+@import './css/tools.css';
+@import './css/sheets.css';
+@import './css/menu.css';
+@import './css/picks.css';
+@import './css/about.css';
+@import './css/postcard.css';
+@import './css/messages.css';
+@import './css/intro.css';
+@import './css/promotion.css';
+@import './css/contrast.css';

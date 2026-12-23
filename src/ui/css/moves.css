@@ -1,0 +1,82 @@
+/* The move list. One button per half-move: played in --soft, on the board in ink with a line, still ahead pale */
+.card__moves {
+  margin: 7px -2px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 0.163rem;
+  max-height: 3rem;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.ply {
+  position: relative;
+  flex: none;
+  height: 1.5rem;
+  padding: 0 2px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.ply::after {
+  content: '';
+  position: absolute;
+  inset: 0 -2px;
+}
+.ply.is-current {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ply.is-current .ply__no {
+  color: var(--soft);
+  font-weight: 400;
+}
+.ply.is-current .ply__san {
+  box-shadow: 0 1.5px var(--ink);
+}
+.ply.is-ahead {
+  color: var(--faint);
+}
+.ply__mark {
+  margin-left: 1px;
+  font-size: 0.6875rem;
+  line-height: 1;
+  font-weight: 600;
+}
+.ply:not(.is-ahead) .ply__mark {
+  color: var(--ink);
+}
+/* While measuring: bold, and with room for the longest mark */
+.ply.is-measured .ply__san {
+  font-weight: 600;
+}
+.ply.is-measured.is-open .ply__mark::before {
+  content: '??';
+}
+.ply--more::before {
+  content: '…';
+}
+.ply:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .ply:hover {
+    color: var(--ink);
+  }
+}
+@media (min-width: 761px) and (max-height: 700px) {
+  .card__moves {
+    margin-top: 5px;
+  }
+}
+@media (max-width: 760px) {
+  .card__moves {
+    max-height: 4rem;
+    line-height: 2rem;
+  }
+  .ply {
+    height: 2rem;
+  }
+}

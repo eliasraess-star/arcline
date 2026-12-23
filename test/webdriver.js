@@ -1,176 +1,138 @@
-// Kleiner WebDriver-Client für echte andere Browser:  node test/webdriver.js firefox|webkit
-// Firefox braucht geckodriver (FIREFOX=/pfad/firefox GECKODRIVER=/pfad/geckodriver), WebKit das Paket webkit2gtk-driver und xvfb.
+/**
+ * Real Firefox and real WebKit on a machine where Playwright cannot download its own:
+ *
+ *   node test/webdriver.js firefox      opens the site, prints what the browser can do, takes a picture
+ *   WEBDRIVER=1 node test/smoke.js webkit
+ *
+ * Firefox needs geckodriver (FIREFOX and GECKODRIVER may point to the programs), WebKit the Debian
+ * package webkit2gtk-driver, and both need Xvfb, because without a screen they have no WebGL.
+ */
 import { spawn } from 'node:child_process';
-import fs from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ROOT, serve } from './browser.js';
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const KEY = 'element-6066-11e4-a52e-4f735466cecf';
-async function connect(
-  kind,
-  {
-    root = ROOT,
-    width = 1440,
-    height = 900,
-    file = false,
-    page = file ? 'arcline.html' : 'index.html',
-    ready = true,
-  } = {},
-) {
-  const port = 4500 + Math.floor(Math.random() * 3000);
-  const env = {
-    ...process.env,
-    LIBGL_ALWAYS_SOFTWARE: '1',
-    WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1',
-    GDK_BACKEND: 'x11',
-  };
-  const kids = [];
-  let caps;
-  // Beide brauchen für WebGL einen Bildschirm: eigener Xvfb
-  const d = `:${100 + Math.floor(Math.random() * 800)}`;
-  kids.push(spawn('Xvfb', [d, '-screen', '0', '1600x1200x24'], { stdio: 'ignore' }));
-  env.DISPLAY = d;
-  await wait(700);
-  if (kind === 'webkit') {
-    kids.push(spawn('WebKitWebDriver', [`--port=${port}`], { env, stdio: 'ignore' }));
-    caps = {
+
+const LIMIT = 90_000; // ms for a page to load or a script to answer
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const random = (from, to) => from + Math.floor(Math.random() * (to - from));
+
+const DRIVERS = {
+  firefox: {
+    command: (port) => [process.env.GECKODRIVER || 'geckodriver', '--port', port],
+    capabilities: {
+      browserName: 'firefox',
+      'moz:firefoxOptions': {
+        binary: process.env.FIREFOX,
+        prefs: { 'webgl.force-enabled': true, 'security.sandbox.content.level': 0 },
+      },
+    },
+  },
+  webkit: {
+    command: (port) => ['WebKitWebDriver', `--port=${port}`],
+    capabilities: {
       browserName: 'MiniBrowser',
       'webkitgtk:browserOptions': {
         binary: '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser',
         args: ['--automation'],
       },
-    };
-  } else {
-    kids.push(
-      spawn(process.env.GECKODRIVER || 'geckodriver', ['--port', String(port)], {
-        env,
-        stdio: 'ignore',
-      }),
-    );
-    caps = {
-      browserName: 'firefox',
-      'moz:firefoxOptions': {
-        binary: process.env.FIREFOX,
-        args: [],
-        prefs: {
-          'webgl.force-enabled': true,
-          'webgl.disabled': false,
-          'security.sandbox.content.level': 0,
-          'app.normandy.enabled': false,
-          'services.settings.server': 'data:,',
-        },
-      },
-    };
-  }
-  const call = async (m, p, b) => {
-    const r = await fetch(`http://127.0.0.1:${port}${p}`, {
-      method: m,
+    },
+  },
+};
+
+/**
+ * Opens the site like open() in browser.js. The result has the same shape, as far as WebDriver
+ * can do it: `page.goto`, `page.evaluate`, `page.screenshot`, `base` and `close`.
+ */
+export async function connect(kind, { path: name = 'index.html', file = false, root = ROOT } = {}) {
+  const { command, capabilities } = DRIVERS[kind];
+  const port = String(random(4500, 7500));
+  const screen = `:${random(100, 900)}`;
+  const env = {
+    ...process.env,
+    DISPLAY: screen,
+    GDK_BACKEND: 'x11',
+    LIBGL_ALWAYS_SOFTWARE: '1',
+    WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1',
+  };
+  const children = [spawn('Xvfb', [screen, '-screen', '0', '1600x1200x24'], { stdio: 'ignore' })];
+  await wait(700);
+  const [program, ...args] = command(port);
+  children.push(spawn(program, args, { env, stdio: 'ignore' }));
+  const server = await serve(root);
+  let session = '';
+
+  const call = async (method, address, body) => {
+    const response = await fetch(`http://127.0.0.1:${port}${address}`, {
+      method,
       headers: { 'content-type': 'application/json' },
-      body: b === undefined ? undefined : JSON.stringify(b),
+      body: body && JSON.stringify(body),
     });
-    const j = await r.json();
-    if (j.value && j.value.error) throw new Error(`${j.value.error}: ${j.value.message}`);
-    return j.value;
+    const { value } = await response.json();
+    if (value?.error) throw new Error(`${value.error}: ${value.message}`);
+    return value;
   };
-  const stop = () => {
-    for (const k of kids.reverse()) k.kill();
+  const close = async () => {
+    if (session) await call('DELETE', session).catch(() => {});
+    server.closeAllConnections();
+    server.close();
+    for (const child of children.reverse()) child.kill();
   };
+  const page = {
+    goto: (url) => call('POST', `${session}/url`, { url }),
+    async evaluate(job, argument = null) {
+      const { value, error } = await call('POST', `${session}/execute/async`, {
+        script: `const [argument, done] = arguments;
+          Promise.resolve(argument).then(${job}).then(
+            (value) => done({ value: value === undefined ? null : value }),
+            (error) => done({ error: String(error) }));`,
+        args: [argument],
+      });
+      if (error) throw new Error(error);
+      return value;
+    },
+    async screenshot({ path: to }) {
+      const picture = await call('GET', `${session}/screenshot`);
+      mkdirSync(path.dirname(to), { recursive: true });
+      writeFileSync(to, Buffer.from(picture, 'base64'));
+    },
+  };
+
   try {
-    let s;
-    for (let i = 0; i < 20 && !s; i++) {
+    for (let tries = 20; !session; tries--) {
       await wait(300);
       try {
-        s = await call('POST', '/session', { capabilities: { alwaysMatch: caps } });
-      } catch (e) {
-        if (!/fetch failed/.test(String(e))) throw e;
+        const { sessionId } = await call('POST', '/session', {
+          capabilities: { alwaysMatch: capabilities },
+        });
+        session = `/session/${sessionId}`;
+      } catch (error) {
+        if (!tries || !/fetch failed/.test(error)) throw error; // the driver is still starting
       }
     }
-    const at = `/session/${s.sessionId}`;
-    const srv = await serve(root);
-    const url = file
-      ? pathToFileURL(path.join(root, page)).href
-      : `http://127.0.0.1:${srv.address().port}/${page}`;
-    await call('POST', `${at}/timeouts`, { script: 90000, pageLoad: 90000 });
-    await call('POST', `${at}/window/rect`, { width, height }).catch(() => {});
-    const run = (f, ...a) =>
-      call('POST', `${at}/execute/async`, {
-        script: `const done=arguments[arguments.length-1];Promise.resolve().then(()=>(${
-          f
-        })(...[...arguments].slice(0,-1))).then(v=>done({v:v===undefined?null:v}),e=>done({e:String(e)+" | "+(e&&e.stack||"")}))`,
-        args: a,
-      }).then((r) => {
-        if (r.e) throw new Error(r.e);
-        return r.v;
-      });
-    const go = (u) => call('POST', `${at}/url`, { url: u });
-    const d = {
-      kind,
-      url,
-      run,
-      go,
-      call,
-      at,
-      shot: async (f) => {
-        fs.mkdirSync(path.dirname(f), { recursive: true });
-        fs.writeFileSync(f, Buffer.from(await call('GET', `${at}/screenshot`), 'base64'));
-      },
-      find: async (css) =>
-        (await call('POST', `${at}/element`, { using: 'css selector', value: css }))[KEY],
-      click: async (css) => call('POST', `${at}/element/${await d.find(css)}/click`, {}),
-      type: async (css, t) => call('POST', `${at}/element/${await d.find(css)}/value`, { text: t }),
-      // Mausklick an einem Punkt des Fensters
-      tap: (x, y) =>
-        call('POST', `${at}/actions`, {
-          actions: [
-            {
-              type: 'pointer',
-              id: 'm',
-              parameters: { pointerType: 'mouse' },
-              actions: [
-                { type: 'pointerMove', x: Math.round(x), y: Math.round(y) },
-                { type: 'pointerDown', button: 0 },
-                { type: 'pointerUp', button: 0 },
-              ],
-            },
-          ],
-        }),
-      close: async () => {
-        await call('DELETE', at).catch(() => {});
-        srv.close();
-        stop();
-      },
-    };
-    await go(url);
-    if (ready) await run('()=>Arcline.app.ready');
-    return d;
-  } catch (e) {
-    stop();
-    throw e;
+    await call('POST', `${session}/timeouts`, { script: LIMIT, pageLoad: LIMIT });
+    await call('POST', `${session}/window/rect`, { width: 1200, height: 800 }).catch(() => {});
+    await page.goto(file ? pathToFileURL(path.join(root, 'arcline.html')).href : server.url + name);
+    return { page, base: server.url, errors: [], close };
+  } catch (error) {
+    await close();
+    throw error;
   }
 }
-export { connect };
 
-if (import.meta.filename === process.argv[1]) {
-  (async () => {
-    const kind = process.argv[2] || 'firefox';
-    const d = await connect(kind, { file: process.argv[3] === 'file' });
-    try {
-      console.log(
-        kind,
-        JSON.stringify(
-          await d.run(
-            `()=>{const g=Arcline.app.S.renderer.getContext();return{agent:navigator.userAgent,webgl:g.getParameter(g.VERSION),name:document.querySelector('.card__name').textContent,fonts:[...document.fonts].map(f=>f.family+' '+f.status)}}`,
-          ),
-        ),
-      );
-      await new Promise((r) => setTimeout(r, 2500));
-      await d.shot(path.join(import.meta.dirname, 'shots', `${kind}.png`));
-    } finally {
-      await d.close();
-    }
-  })().catch((e) => {
-    console.error(e);
-    process.exit(1);
-  });
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const kind = process.argv[2] || 'firefox';
+  const { page, close } = await connect(kind, { file: process.argv[3] === 'file' });
+  try {
+    await page.evaluate(() => Arcline.app.ready);
+    const facts = await page.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl');
+      return { browser: navigator.userAgent, webgl: gl && gl.getParameter(gl.VERSION) };
+    });
+    console.log(kind, facts);
+    await wait(2500);
+    await page.screenshot({ path: path.join(import.meta.dirname, 'shots', `${kind}.png`) });
+  } finally {
+    await close();
+  }
 }

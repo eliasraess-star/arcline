@@ -1,0 +1,112 @@
+/* Sheets: paper beside the card, not inside it. On a phone from the lower edge */
+.sheet {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  right: calc(100% + 12px);
+  display: flex;
+  flex-direction: column;
+  width: min(21rem, 100vw - var(--card-w) - 60px);
+  max-height: calc(var(--board-h) - 48px);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  clip-path: inset(-80px 0 -80px -80px); /* no shadow on the card */
+  animation: sheet 0.2s var(--ease);
+}
+.sheet:focus-visible {
+  outline: none;
+}
+.sheet__close {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+.sheet__close:focus-visible {
+  outline-offset: -4px;
+}
+.sheet__close svg {
+  width: 18px;
+  height: 18px;
+}
+/* A hairline at the upper edge, as soon as something is scrolled away under it */
+.about__body,
+.key__body {
+  background:
+    linear-gradient(var(--paper), var(--paper)) 0 0 / 100% 2px no-repeat local,
+    linear-gradient(var(--rule), var(--rule)) 0 0 / 100% 1px no-repeat scroll;
+}
+.scrim {
+  display: none;
+}
+@keyframes sheet {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@media (hover: hover) {
+  .sheet__close:hover {
+    color: var(--ink);
+  }
+}
+
+/* The small one with the key stands at the lower edge of the card, close to its button */
+.key__body {
+  overflow: hidden auto;
+  padding: 20px 52px 18px var(--pad);
+}
+#key {
+  top: auto;
+  bottom: 0;
+  width: min(19rem, 100vw - var(--card-w) - 60px);
+}
+
+@media (min-width: 761px) and (max-height: 480px) {
+  .sheet {
+    max-height: calc(var(--board-h) - 20px);
+  }
+}
+@media (max-width: 760px) {
+  .sheet,
+  #key {
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    max-height: calc(var(--board-h) - 40px);
+    border-radius: var(--radius) var(--radius) 0 0;
+    clip-path: none;
+    box-shadow: 0 60vh 0 var(--paper); /* paper behind the keyboard, too */
+    animation-name: rise;
+  }
+  .key__body {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: rgba(10, 7, 5, 0.55);
+    touch-action: none;
+    animation: appear 0.2s ease;
+  }
+  .is-covered {
+    overflow: hidden;
+  }
+}

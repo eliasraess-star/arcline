@@ -6,6 +6,8 @@
  * `__WEB__` and `__ASSETS__` are filled in by tools/build.js.
  */
 /* global __WEB__, __ASSETS__ */
+import { loadPart } from './offline.js';
+
 export const WEB = __WEB__;
 
 const asset = (name) => new URL(__ASSETS__[name], import.meta.url);
@@ -14,8 +16,18 @@ const embedded = (id) => document.getElementById(id).textContent;
 /** Data files: 'atlas' (positions and names) and 'evals' (precomputed ratings). */
 export async function loadData(name) {
   if (!WEB) return JSON.parse(embedded(`${name}-data`));
-  const response = await fetch(asset(name));
-  if (!response.ok) throw new Error(`${name}: ${response.status}`);
+  return loadPart(async () => {
+    const response = await fetch(asset(name));
+    if (!response.ok) throw new Error(`${name}: ${response.status}`);
+    return response.json();
+  });
+}
+
+/** Elias' rating. The publishing workflow asks Chess.com for it, so visitors never do. */
+export async function loadJourney() {
+  if (!WEB) return JSON.parse(embedded('journey-data'));
+  const response = await fetch(new URL('../journey.json', import.meta.url));
+  if (!response.ok) throw new Error(`journey: ${response.status}`);
   return response.json();
 }
 

@@ -1,0 +1,181 @@
+/* Colours only through these variables. Vermilion belongs to the most played path and the logo.
+   Type, and everything that holds type, in rem: it follows the font size of the browser.
+   Touch areas, lines and distances in px. */
+:root {
+  --bg: #120d09;
+  --night: rgba(18, 13, 9, 0.96);
+  --paper: #f4ecdc;
+  --paper2: #e9dec8;
+  --ink: #1c1512;
+  --soft: #6b5a4c;
+  --faint: #776654;
+  --rule: #d6c7ad;
+  --route: #ff5b35;
+  --brass: #e9c98f;
+  --gold: #c8a46a;
+  --star: #8f6a26; /* brass, dark enough to be seen on paper */
+  --ring: transparent;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --card-w: max(300px, min(18.75rem, 42vw));
+  --pad: 24px;
+  --radius: 14px;
+  --board-h: 100vh;
+  --shadow: 0 1px 2px rgba(10, 7, 5, 0.3), 0 18px 48px rgba(10, 7, 5, 0.42);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+@supports (height: 1svh) {
+  :root {
+    --board-h: 100svh;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --pad: 20px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  overflow-anchor: none;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 0.875rem/1.4 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+ul,
+ol {
+  list-style: none;
+}
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+a {
+  color: inherit;
+}
+svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* The focus ring belongs to the keyboard: main.js sets is-keys with the first key press */
+.is-keys {
+  --ring: var(--paper);
+}
+.is-keys #card {
+  --ring: var(--ink);
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@supports not selector(:focus-visible) {
+  :focus {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Words that can be clicked. The touch area reaches further than the words */
+.text-link,
+.text-btn {
+  position: relative;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  text-decoration: underline var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s;
+}
+.text-link::after,
+.text-btn::after {
+  content: '';
+  position: absolute;
+  inset: -14px -12px;
+}
+.text-link svg {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-left: 2px;
+  vertical-align: -0.125rem;
+}
+.text-btn {
+  border-radius: 3px;
+  color: var(--soft);
+  text-decoration-color: transparent;
+}
+@media (hover: hover) {
+  .text-link:hover,
+  .text-btn:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Only for screen readers */
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

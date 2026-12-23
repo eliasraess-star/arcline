@@ -29,18 +29,35 @@
   <body class="is-loading">
     <main id="app">
       <div id="board">
+        <header id="title">
+          <span class="title__logo"></span>
+          <h1><span class="said">Arcline</span></h1>
+          <button type="button" class="title__by">by Elias Raess</button>
+        </header>
         <div
           id="stage"
           tabindex="0"
           role="application"
-          aria-label="Chess board. Drag, or use the left and right arrow keys, to turn it. Tap a piece, then a square. Enter plays the recommended move, Backspace or comma takes a move back, full stop steps forward. Typing a square such as d 6 taps that square."
+          aria-label="Chess board"
+          aria-describedby="stage-help"
         ></div>
+        <p id="stage-help" class="said">
+          Drag, or use the left and right arrow keys, to turn the board. Choose a piece, then a
+          square, or type a square such as d 6. Enter plays the most played move, Backspace takes a
+          move back, full stop steps forward.
+        </p>
         <div id="signs"></div>
-        <h1 id="title">Arcline</h1>
+        <div id="loading">
+          <span></span>
+          <p>
+            This is taking longer than usual. Please check your connection, or try a current
+            browser.
+          </p>
+        </div>
       </div>
       <aside id="card" aria-label="Opening"></aside>
     </main>
-    <p id="fallback">3D board unavailable</p>
+    <noscript><p class="start-problem">Arcline needs JavaScript. Please switch it on.</p></noscript>
     {{scripts}}
   </body>
 </html>

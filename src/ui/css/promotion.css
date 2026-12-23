@@ -1,0 +1,56 @@
+/* Four pieces beside the square where the pawn arrives */
+.promotion {
+  position: fixed;
+  z-index: 9;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  animation: appear 0.16s ease;
+}
+.is-keys .promotion {
+  --ring: var(--ink);
+}
+.promotion__piece {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+}
+.promotion__piece::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.promotion__piece:focus-visible {
+  outline-offset: -3px;
+}
+.promotion__piece svg {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.35;
+}
+.promotion--white svg {
+  fill: #fffaf0;
+}
+.promotion--black svg {
+  fill: var(--ink);
+}
+.promotion--black .cut {
+  stroke: var(--paper);
+}
+@media (hover: hover) {
+  .promotion__piece:hover::before {
+    opacity: 0.07;
+  }
+}

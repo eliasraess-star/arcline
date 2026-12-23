@@ -1,0 +1,22 @@
+# Once a month one pull request for the tools and one for the actions. The tests decide.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ['*']
+    ignore: # these two stay on purpose, see docs/decisions.md
+      - dependency-name: three
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: chess.js
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

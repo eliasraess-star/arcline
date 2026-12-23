@@ -1,0 +1,119 @@
+/* While the page starts: title in the middle, below it a hairline that moves once it takes a little longer */
+.is-loading #card,
+.is-loading #compass,
+.is-loading #signs,
+.is-loading #stage {
+  opacity: 0;
+  pointer-events: none;
+}
+.is-loading #card,
+.is-loading #compass,
+.is-loading #signs {
+  visibility: hidden;
+}
+.is-loading #title {
+  transform: translate(calc(50vw - 50% - 28px), calc(var(--board-h) / 2 - 50% - 20px));
+}
+.is-loading .title__by {
+  pointer-events: none;
+}
+#loading {
+  display: none;
+}
+.is-loading #loading {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--board-h) / 2 + 44px);
+  left: 0;
+  right: 0;
+  display: block;
+  padding: 0 24px;
+  color: var(--paper);
+  text-align: center;
+}
+#loading span {
+  display: block;
+  position: relative;
+  width: 120px;
+  height: 1px;
+  margin: 0 auto 18px;
+  overflow: hidden;
+  background: rgba(233, 201, 143, 0.22);
+  animation: appear 0.6s ease 0.7s backwards;
+}
+#loading span::after {
+  content: '';
+  position: absolute;
+  inset: 0 60% 0 0;
+  background: var(--brass);
+  animation: travel 1.9s ease-in-out infinite;
+}
+#loading p {
+  max-width: 22rem;
+  margin: 0 auto;
+  opacity: 0;
+  animation: appear 0.6s ease 10s forwards;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes travel {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+/* The start failed: one sentence and one button instead of the page */
+.no-start #app {
+  display: none;
+}
+.start-problem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: var(--board-h);
+  padding: 24px;
+  color: var(--paper);
+  font-size: 1rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.start-problem p {
+  max-width: 26rem;
+}
+.start-problem__logo {
+  width: 72px;
+}
+.start-problem__again {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid rgba(233, 201, 143, 0.5);
+  border-radius: 22px;
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .start-problem__again:hover {
+    border-color: var(--brass);
+  }
+}
+@media (max-width: 760px) {
+  .is-loading #title {
+    transform: translate(calc(50vw - 50% - 16px), calc(var(--board-h) / 2 - 50% - 12px));
+  }
+}
+/* Appearing later is not motion */
+@media (prefers-reduced-motion: reduce) {
+  #loading p {
+    animation: appear 0s 10s forwards !important;
+  }
+}

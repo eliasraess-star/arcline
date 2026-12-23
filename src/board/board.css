@@ -1,0 +1,169 @@
+/* Labels at the paths, and the page while the board hangs from the ceiling.
+   Colours come from the page, with fallbacks so the board can stand on any page. */
+
+/* --- Labels: their place comes as a transform from signs.js --- */
+.sign {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-grid;
+  grid-template-columns: auto 0fr;
+  align-items: baseline;
+  height: 1.625rem;
+  margin: 0;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--paper, #f4ecdc);
+  color: var(--ink, #1c1512);
+  font: 600 0.8125rem/1.625rem var(--sans, 'Instrument Sans', system-ui, sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow:
+    0 1px 1px rgba(10, 7, 5, 0.35),
+    0 5px 14px rgba(10, 7, 5, 0.38);
+  transition:
+    grid-template-columns 0.24s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.2s,
+    visibility 0.2s;
+}
+/* Fingers may be a little off */
+.sign::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.sign--first {
+  background: var(--route, #ff5b35);
+}
+.sign--theory {
+  background: var(--paper2, #e9dec8);
+  color: var(--soft, #6b5a4c);
+}
+.sign__name {
+  min-width: 0;
+  max-width: 13.125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: italic 400 0.9375rem/1.625rem var(--serif, Newsreader, Georgia, serif);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.sign__name::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+}
+/* Stockfish's choice: brass on night, so it shows on paper and on vermilion alike */
+.sign__star {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 16px;
+  height: 16px;
+  padding: 2.5px;
+  overflow: visible;
+  border-radius: 50%;
+  background: var(--bg, #120d09);
+  fill: var(--brass, #e9c98f);
+  pointer-events: none;
+}
+.sign:hover,
+.sign:focus-visible,
+.sign.is-open {
+  z-index: 2;
+  grid-template-columns: auto 1fr;
+}
+.sign:hover .sign__name,
+.sign:focus-visible .sign__name,
+.sign.is-open .sign__name {
+  opacity: 1;
+}
+.sign.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .sign {
+    height: 1.25rem;
+    padding: 0 7px;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+  }
+  .sign__san {
+    line-height: 1.25rem;
+  }
+  .sign__name {
+    font-size: 0.84375rem;
+    line-height: 1.25rem;
+  }
+  .sign__star {
+    top: -6px;
+    right: -6px;
+    width: 14px;
+    height: 14px;
+    padding: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sign,
+  .sign__name {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .sign {
+    border: 1px solid ButtonText;
+  }
+  .sign--first {
+    border: 2px solid Highlight;
+  }
+  .sign__star {
+    background: Canvas;
+    fill: CanvasText;
+  }
+}
+
+/* --- Queen's Gambit: the page steps back, ceiling.js sets --dream and --veil from 0 to 1 --- */
+body.is-dreaming {
+  --ring: transparent;
+  --dark: #05070b;
+  cursor: none;
+}
+body.is-asleep #app {
+  pointer-events: none;
+}
+body.is-dreaming :is(#title, #compass, #signs, #card) {
+  opacity: calc(1 - var(--dream));
+  transition: none;
+}
+body.is-dreaming #board::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--board-h);
+  z-index: -1;
+  background: var(--dark);
+  opacity: var(--dream);
+}
+body.is-dreaming #stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--dark);
+  opacity: var(--veil);
+}
+@media (max-width: 760px) {
+  body.is-dreaming #stage::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    height: 32%;
+    background: linear-gradient(transparent, var(--dark) 92%);
+    opacity: var(--dream);
+  }
+}

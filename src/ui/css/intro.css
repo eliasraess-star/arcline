@@ -1,0 +1,73 @@
+/* The introduction: a small dark note beside the thing it is about */
+.intro {
+  --arrow: 24px;
+  position: fixed;
+  z-index: 7;
+  left: 0;
+  top: 0;
+  width: min(17rem, 100vw - 24px);
+  padding: 14px 16px 6px;
+  border: 1px solid rgba(233, 201, 143, 0.38);
+  border-radius: 12px;
+  background: var(--night);
+  color: var(--paper);
+  box-shadow: 0 10px 32px rgba(10, 7, 5, 0.4);
+  transition: transform 0.35s var(--ease);
+  animation: appear 0.5s ease;
+}
+.intro::before {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: solid rgba(233, 201, 143, 0.38);
+  border-width: 1px 1px 0 0;
+  background: #17110c;
+}
+.intro[data-side='left']::before {
+  right: -5px;
+  top: calc(var(--arrow) - 5px);
+  transform: rotate(45deg);
+}
+.intro[data-side='right']::before {
+  left: -5px;
+  top: calc(var(--arrow) - 5px);
+  transform: rotate(-135deg);
+}
+.intro[data-side='above']::before {
+  bottom: -5px;
+  left: calc(var(--arrow) - 5px);
+  transform: rotate(135deg);
+}
+.intro[data-side='below']::before {
+  top: -5px;
+  left: calc(var(--arrow) - 5px);
+  transform: rotate(-45deg);
+}
+.intro__words {
+  line-height: 1.3125rem;
+  text-wrap: pretty;
+}
+.intro__foot {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 40px;
+}
+.intro__count {
+  margin-right: auto;
+  color: rgba(244, 236, 220, 0.72);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.intro .text-btn {
+  color: rgba(244, 236, 220, 0.82);
+}
+.intro .intro__next {
+  color: var(--paper);
+  text-decoration-color: var(--brass);
+}
+body.is-dreaming .intro,
+body.is-dreaming .messages {
+  opacity: 0;
+}

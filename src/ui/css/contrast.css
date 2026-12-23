@@ -1,0 +1,131 @@
+/* More contrast wanted: darker second tones and stronger lines */
+@media (prefers-contrast: more) {
+  :root {
+    --night: #0a0705;
+    --soft: #43372d;
+    --faint: #5a4a3d;
+    --rule: #85735f;
+    --gold: #8f6a26;
+    --star: #6d4f18;
+  }
+  #compass .rim {
+    stroke-opacity: 1;
+    fill-opacity: 0.9;
+  }
+  #compass text {
+    fill-opacity: 1;
+  }
+  #compass .dark {
+    fill-opacity: 0.7;
+  }
+  .title__by,
+  .intro__count,
+  .intro .text-btn,
+  .message__close {
+    color: var(--paper);
+  }
+  .icon-btn[aria-disabled='true'] :is(svg, .icon-btn__word) {
+    opacity: 0.55;
+  }
+  .icon-btn .dot {
+    opacity: 0.45;
+  }
+}
+
+/* Forced colours (contrast themes of Windows): the same variables, set by the system.
+   Whatever is only a filled area would be invisible otherwise */
+@media (forced-colors: active) {
+  :root {
+    --paper: Canvas;
+    --paper2: Canvas;
+    --night: Canvas;
+    --ink: CanvasText;
+    --soft: CanvasText;
+    --faint: CanvasText;
+    --rule: CanvasText;
+    --brass: CanvasText;
+    --gold: CanvasText;
+    --star: CanvasText;
+    --route: Highlight;
+  }
+  .is-keys,
+  .is-keys #card,
+  .is-keys .promotion {
+    --ring: Highlight;
+  }
+  #card,
+  .sheet,
+  .tip,
+  .intro,
+  .message,
+  .promotion {
+    border: 1px solid CanvasText;
+  }
+  .route__bar,
+  .route::before,
+  .route::after,
+  .key__sign::before,
+  .card__rule,
+  .stop::before,
+  .stops li::before,
+  .stops li::after,
+  .menu__item::before,
+  .pick__side::before,
+  .road__meter,
+  .road__meter > *,
+  .road__meter::after,
+  .icon-btn::before {
+    forced-color-adjust: none;
+  }
+  .menu__item[aria-selected='true']::before {
+    opacity: 1;
+    background: none;
+    outline: 2px solid Highlight;
+    outline-offset: -1px;
+  }
+  .menu__field:focus {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .ply.is-current .ply__san {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .verdict[data-grade='best'] .verdict__badge {
+    color: Canvas;
+  }
+  #title,
+  .title__by,
+  #compass,
+  #loading,
+  .start-problem,
+  dialog.postcard {
+    color: CanvasText;
+  }
+  #compass .rim {
+    fill: Canvas;
+    stroke-opacity: 1;
+  }
+  #compass text,
+  #compass .light,
+  #compass .dark {
+    fill: CanvasText;
+    fill-opacity: 1;
+  }
+  #compass .dark {
+    fill: GrayText;
+  }
+  .icon-btn[aria-disabled='true'] {
+    color: GrayText;
+  }
+  .icon-btn[aria-pressed='true'] {
+    outline: 1px solid ButtonText;
+    outline-offset: -3px;
+  }
+  .promotion--white svg {
+    fill: none;
+  }
+  .promotion--black .cut {
+    stroke: Canvas;
+  }
+}

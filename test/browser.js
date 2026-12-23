@@ -1,108 +1,109 @@
-// Gemeinsamer Test-Helfer. Chromium mit Software-WebGL.
-//   import { open } from './browser.js'; const {page,errors,close}=await open({path:'index.html',width:1440,height:900});
-import fs from 'node:fs';
-import http from 'node:http';
+/**
+ * Opens the built site in a browser, for all tests that need one:
+ *
+ *   import { open } from './browser.js';
+ *   const { page, errors, close } = await open({ width: 390, height: 844, mobile: true });
+ *
+ * Without a graphics card the processor draws the 3D board. What a machine on GitHub needs more
+ * than a second for looks the same to a test in a quarter of the size, so that is the default.
+ * Ask for `sharp: true` if the picture itself matters.
+ */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { chromium } from 'playwright';
-export const ROOT = path.resolve(import.meta.dirname, '../dist');
-const TYPE = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json',
-  '.png': 'image/png',
-  '.wasm': 'application/wasm',
-  '.woff2': 'font/woff2',
-  '.svg': 'image/svg+xml',
-  '.webmanifest': 'application/manifest+json',
-};
-export function serve(root) {
-  return new Promise((ok) => {
-    const s = http
-      .createServer((q, r) => {
-        const f = path.join(root, decodeURIComponent(q.url.split('?')[0]));
-        fs.readFile(f, (e, b) => {
-          if (e) {
-            r.writeHead(404);
-            return r.end();
-          }
-          r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' });
-          r.end(b);
-        });
-      })
-      .listen(0, '127.0.0.1', () => ok(s));
+import playwright from 'playwright';
+import { DIST as ROOT, serve } from '../tools/serve.js';
+
+export { ROOT, serve };
+
+const CHROMIUM = [
+  '--use-angle=swiftshader', // WebGL without a graphics card
+  '--enable-unsafe-swiftshader',
+  '--ignore-gpu-blocklist',
+  '--disable-gpu-compositing', // only WebGL goes that way, the page itself is drawn faster without
+  '--disable-gpu-rasterization',
+  '--disable-accelerated-2d-canvas',
+];
+const NOISE = /GPU stall due to ReadPixels|GL Driver Message|WEBGL_debug_renderer_info/;
+
+/** Starts a browser: chromium, firefox or webkit. BROWSER sets the default. */
+export function launch(kind = process.env.BROWSER || 'chromium') {
+  return playwright[kind].launch({
+    executablePath: process.env.CHROMIUM || undefined,
+    args: kind === 'chromium' ? CHROMIUM : [],
   });
 }
-export async function open(o = {}) {
-  const {
-    file = false,
-    path: p = file ? 'arcline.html' : 'index.html',
-    width = 1440,
-    height = 900,
-    dpr = 1,
-    mobile = false,
-    reduced = false,
-    fixed = true,
-    three = true,
-    root = ROOT,
-    query = '',
-  } = o; // file: wie per Doppelklick öffnen
-  const srv = await serve(root);
-  const base = `http://127.0.0.1:${srv.address().port}/`;
-  const browser = await chromium.launch({
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  });
-  const ctx = await browser.newContext({
+
+/**
+ * Serves the site, opens a page and collects everything that goes wrong in it.
+ * @param {object} [options]
+ * @param {string} [options.kind] chromium, firefox or webkit
+ * @param {string} [options.path] page to open, relative to the site
+ * @param {string} [options.query] what follows the path, `?…` or `#…`
+ * @param {boolean} [options.file] opens arcline.html from the disk, like a double click
+ * @param {number} [options.width] size of the window
+ * @param {number} [options.height]
+ * @param {boolean} [options.sharp] full resolution with smooth edges, for screenshots
+ * @param {number} [options.dpr] device pixel ratio
+ * @param {boolean} [options.mobile] touch screen
+ * @param {boolean} [options.reduced] prefers reduced motion
+ * @param {boolean} [options.fixed] keeps the render quality from adapting to the slow machine
+ * @param {boolean} [options.three] false: a browser without WebGL
+ * @param {string} [options.root] folder of the site
+ */
+export async function open({
+  kind,
+  file = false,
+  path: name = file ? 'arcline.html' : 'index.html',
+  query = '',
+  width = 1440,
+  height = 900,
+  sharp = false,
+  dpr = sharp ? 1 : 0.5,
+  mobile = false,
+  reduced = false,
+  fixed = true,
+  three = true,
+  root = ROOT,
+} = {}) {
+  const server = await serve(root);
+  const browser = await launch(kind);
+  const chromium = browser.browserType().name() === 'chromium';
+  const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: dpr,
-    isMobile: mobile,
     hasTouch: mobile,
     reducedMotion: reduced ? 'reduce' : 'no-preference',
-    permissions: ['clipboard-read', 'clipboard-write'],
+    ...(chromium && {
+      isMobile: mobile,
+      permissions: ['clipboard-read', 'clipboard-write'],
+    }),
   });
-  const page = await ctx.newPage();
-  const errors = [];
-  // Schwacher Rechner: alle Fristen vervierfachen. Geprüft wird dasselbe
-  if (process.env.CI) {
-    page.setDefaultTimeout(120000);
-    const f = page.waitForFunction.bind(page);
-    page.waitForFunction = (fn, x, o = {}) => f(fn, x, { ...o, timeout: 4 * (o.timeout || 30000) });
-  }
-  page.on('console', (m) => {
-    if (
-      ['error', 'warning'].includes(m.type()) &&
-      !/GPU stall due to ReadPixels|GL Driver Message/.test(m.text())
-    ) {
-      errors.push(`${m.type()}: ${m.text()}`);
-    }
-  });
-  page.on('pageerror', (e) => errors.push(`pageerror: ${e.stack || e}`));
-  if (fixed) {
-    await page.addInitScript(() => {
-      window.ARCLINE_FIXED_QUALITY = true;
-    });
-  }
-  if (!three) {
-    await page.addInitScript(() => {
-      const f = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (k, ...a) {
-        return /webgl/.test(k) ? null : f.call(this, k, ...a);
+  context.setDefaultTimeout(60_000);
+  await context.addInitScript(
+    ([fixed, three, smooth]) => {
+      if (fixed) window.ARCLINE_FIXED_QUALITY = true;
+      if (three && smooth) return;
+      const { getContext } = HTMLCanvasElement.prototype;
+      HTMLCanvasElement.prototype.getContext = function (type, options) {
+        if (!/webgl/.test(type)) return getContext.call(this, type, options);
+        return three ? getContext.call(this, type, { ...options, antialias: false }) : null;
       };
-    });
-  } // ohne WebGL
-  await page.goto(file ? pathToFileURL(path.join(root, p)).href : base + p + query, {
-    waitUntil: 'load',
-  });
-  return {
-    browser,
-    ctx,
-    page,
-    errors,
-    base,
-    close: async () => {
-      await browser.close();
-      srv.close();
     },
+    [fixed, three, sharp],
+  );
+
+  const page = await context.newPage();
+  const errors = [];
+  page.on('console', (message) => {
+    const text = `${message.type()}: ${message.text()}`;
+    if (/^(error|warning)/.test(text) && !NOISE.test(text)) errors.push(text);
+  });
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.stack || error}`));
+  await page.goto((file ? pathToFileURL(path.join(root, name)).href : server.url + name) + query);
+
+  const close = async () => {
+    await browser.close();
+    server.close();
   };
+  return { browser, ctx: context, page, errors, base: server.url, close };
 }

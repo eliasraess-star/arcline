@@ -1,0 +1,87 @@
+/* One quiet line on the lower edge of the board */
+.messages {
+  position: fixed;
+  z-index: 8;
+  left: 24px;
+  right: calc(var(--card-w) + 48px);
+  bottom: 24px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.message {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 32rem;
+  min-height: 44px;
+  padding: 0 4px 0 18px;
+  border: 1px solid rgba(233, 201, 143, 0.38);
+  border-radius: 22px;
+  background: var(--night);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  line-height: 1.1875rem;
+  pointer-events: auto;
+  animation: message 0.35s var(--ease);
+}
+.message p {
+  padding: 11px 0;
+  text-wrap: pretty;
+}
+/* A problem has a mark, not only another colour */
+.message--problem p::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  border: 1.5px solid var(--brass);
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+.message__action {
+  flex: none;
+  min-height: 44px;
+  font-weight: 500;
+}
+.message__action span {
+  text-decoration: underline var(--brass);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.message__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 42px;
+  margin-left: -10px;
+  color: rgba(244, 236, 220, 0.72);
+}
+.message__close svg {
+  width: 15px;
+  height: 15px;
+}
+.message :focus-visible {
+  outline-offset: -5px;
+  border-radius: 12px;
+}
+@media (hover: hover) {
+  .message__close:hover {
+    color: var(--paper);
+  }
+}
+@keyframes message {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (max-width: 760px) {
+  .messages {
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--row) + 18px + env(safe-area-inset-bottom));
+  }
+}

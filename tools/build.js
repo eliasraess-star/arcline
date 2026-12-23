@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
+import { buildWorker } from './build-worker.js';
 import { favicon } from './logo-tile.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,7 +38,11 @@ const emit = (name, data) => {
   writeFileSync(to, data);
 };
 
-const DATA = { atlas: read('data/atlas.json'), evals: read('data/evals.json') };
+const DATA = {
+  atlas: read('data/atlas.json'),
+  evals: read('data/evals.json'),
+  popularity: read('data/popularity.json'),
+};
 const STOCKFISH = 'vendor/stockfish/stockfish-19-lite-single';
 
 const shared = {
@@ -102,7 +107,15 @@ async function buildWeb() {
   const made = Object.entries(metafile.outputs);
   const of = (entry) => made.find(([, o]) => o.entryPoint === entry)[0].replace('dist/', '');
   const app = of('src/app/main.js');
-  const board = of('src/board/board3d.js');
+  // Everything the first picture needs, the shared chunks of the 3D board included
+  const chunksOf = (name) => [
+    name,
+    ...metafile.outputs[`dist/${name}`].imports
+      .filter(({ kind }) => kind === 'import-statement')
+      .flatMap(({ path: chunk }) => chunksOf(chunk.replace('dist/', ''))),
+  ];
+  const early = new Set(chunksOf(of('src/board/board3d.js')));
+  early.delete(app);
   const style = of('src/ui/index.css');
 
   emit(
@@ -121,29 +134,14 @@ async function buildWeb() {
         `<link rel="stylesheet" href="${style}">`,
         '<link rel="manifest" href="manifest.webmanifest">',
         '<link rel="apple-touch-icon" href="icons/icon-180.png">',
-        `<link rel="modulepreload" href="${board}">`,
-        ...['atlas', 'evals'].map(
+        ...[...early].map((name) => `<link rel="modulepreload" href="${name}">`),
+        ...Object.keys(DATA).map(
           (n) => `<link rel="preload" as="fetch" crossorigin href="assets/${assets[n]}">`,
         ),
       ].join('\n'),
       scripts: `<script type="module" src="${app}"></script>`,
     }),
   );
-
-  // The service worker keeps the first list at once and the engine later
-  const core = readdirSync(path.join(DIST, 'assets'))
-    .filter((name) => statSync(path.join(DIST, 'assets', name)).isFile())
-    .map((name) => `assets/${name}`);
-  const engine = readdirSync(path.join(DIST, 'assets', ENGINE)).map(
-    (name) => `assets/${ENGINE}/${name}`,
-  );
-  const { outputFiles } = await esbuild.build({
-    ...shared,
-    entryPoints: ['src/app/sw.js'],
-    write: false,
-    define: { __CORE__: JSON.stringify(core), __ENGINE__: JSON.stringify(engine) },
-  });
-  emit('sw.js', outputFiles[0].text);
 }
 
 async function buildSingle() {
@@ -186,6 +184,8 @@ async function buildSingle() {
       scripts: [
         text('atlas-data', DATA.atlas, 'application/json'),
         text('evals-data', DATA.evals, 'application/json'),
+        text('popularity-data', DATA.popularity, 'application/json'),
+        text('journey-data', read('public/journey.json'), 'application/json'),
         `<script>${js.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')}</script>`,
         text('licences', licences),
         text('engine-js', read(`${STOCKFISH}.js`)),
@@ -220,6 +220,7 @@ export async function build() {
   }
   await buildWeb();
   await buildSingle();
+  await buildWorker(DIST);
   report();
 }
 

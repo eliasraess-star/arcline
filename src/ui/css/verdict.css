@@ -1,0 +1,115 @@
+/* The verdict on the last move. Fixed height, so nothing shifts when it arrives later */
+.verdict {
+  display: flex;
+  align-items: center;
+  height: 1.25rem;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+.verdict__badge {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+}
+.verdict__badge svg {
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+  stroke-width: 1.4;
+}
+.verdict__badge circle {
+  stroke: var(--soft);
+  stroke-width: 1.2;
+}
+.verdict__badge .solid {
+  fill: currentColor;
+  stroke: none;
+}
+.verdict[data-grade='best'] circle {
+  fill: var(--brass);
+  stroke: var(--brass);
+}
+.verdict[data-grade='good'] circle {
+  stroke: var(--gold);
+  stroke-width: 1.6;
+}
+.verdict[data-grade='mistake'] .verdict__badge,
+.verdict[data-grade='blunder'] .verdict__badge {
+  color: var(--paper);
+}
+.verdict[data-grade='mistake'] circle {
+  fill: var(--soft);
+}
+.verdict[data-grade='blunder'] circle {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+/* On its way: the ring breathes for a while. If nothing comes, it rests */
+.verdict[data-grade='open'] circle {
+  stroke: var(--faint);
+}
+.verdict[data-grade='open'] .verdict__badge {
+  opacity: 0.75;
+  animation: breathe 0.9s ease-in-out 0.15s 15 alternate backwards;
+}
+.verdict.is-failed .verdict__badge {
+  animation: none;
+}
+@keyframes breathe {
+  from {
+    opacity: 0.1;
+  }
+}
+/* Words about waiting come late, most ratings are faster */
+.verdict__wait {
+  color: var(--soft);
+  animation: appear 0.5s ease 0.6s backwards;
+}
+.verdict__word {
+  font-weight: 500;
+}
+.verdict__best {
+  position: relative;
+  min-width: 0;
+  margin-left: 10px;
+  border-radius: 3px;
+  color: var(--soft);
+}
+.verdict__best::after {
+  content: '';
+  position: absolute;
+  inset: -8px -8px -16px;
+}
+.verdict__best span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: underline var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition:
+    color 0.15s,
+    text-decoration-color 0.15s;
+}
+.verdict__best:focus-visible span {
+  color: var(--ink);
+}
+.verdict__value {
+  margin-left: auto;
+  padding-left: 10px;
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  .verdict__best:hover span {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+}
+@media (min-width: 761px) and (max-height: 700px) {
+  .verdict {
+    margin-top: 6px;
+  }
+}

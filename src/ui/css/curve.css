@@ -1,0 +1,91 @@
+/* The rating curve: played in ink, what is still ahead pale, as in the move list. Bad moves are dots, the worse the heavier */
+.curve {
+  position: relative;
+  margin: 16px 0 10px;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.curve::after {
+  content: '';
+  position: absolute;
+  inset: -6px -10px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.curve:focus-visible {
+  outline: none;
+}
+.curve:focus-visible::after {
+  outline: 2px solid var(--ring);
+}
+.curve svg {
+  width: 100%;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.curve__mid {
+  stroke: var(--rule);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.curve__ahead {
+  stroke: var(--faint);
+  stroke-width: 1.1;
+}
+.curve__inaccuracy {
+  stroke: var(--faint);
+  stroke-width: 4;
+}
+.curve__mistake {
+  stroke: var(--soft);
+  stroke-width: 5.5;
+}
+.curve__blunder {
+  stroke-width: 6.5;
+}
+.is-dense .curve__line {
+  stroke-width: 1.1;
+}
+.is-dense .curve__ahead {
+  stroke-width: 0.9;
+}
+.is-dense .curve__inaccuracy {
+  stroke-width: 2.5;
+}
+.is-dense .curve__mistake {
+  stroke-width: 3.5;
+}
+.is-dense .curve__blunder {
+  stroke-width: 4.5;
+}
+.curve__aim {
+  stroke: var(--rule);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.curve__now {
+  stroke: var(--soft);
+  stroke-width: 1;
+  stroke-linecap: butt;
+  shape-rendering: crispEdges;
+}
+.curve__dot {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.curve__dot.is-open {
+  fill: var(--paper);
+  stroke: var(--soft);
+  stroke-width: 1.25;
+}
+
+@media (min-width: 761px) and (max-height: 700px) {
+  .curve {
+    margin: 12px 0 6px;
+  }
+}
