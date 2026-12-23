@@ -3,20 +3,22 @@
  * Each board is a file of its own, so nobody loads the one that is not used.
  */
 import { DESIGNS, FIRST_DESIGN } from '../board/designs.js';
+import { read, setAddress, write } from './notes.js';
 import { loadPart } from './offline.js';
 
 const KEY = 'arcline board';
 const DESIGN = 'arcline design';
+const TOLD = 'arcline without 3d';
 const PARAMETER = 'board'; // ?board=2d or ?board=3d wins over the stored choice
 
 function wanted() {
   const asked = new URLSearchParams(location.search).get(PARAMETER);
   if (asked === '2d' || asked === '3d') return asked;
   try {
-    return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || '3d';
-  } catch {
-    return '3d';
-  }
+    const forNow = sessionStorage.getItem(KEY);
+    if (forNow) return forNow;
+  } catch {}
+  return read(KEY) || '3d';
 }
 
 /**
@@ -27,32 +29,29 @@ function wanted() {
 export function switchBoard(kind, once = false) {
   const address = new URL(location.href);
   address.searchParams.delete(PARAMETER);
+  let isSet = !once;
   try {
     if (once) sessionStorage.setItem(KEY, kind);
-    else {
-      sessionStorage.removeItem(KEY);
-      localStorage.setItem(KEY, kind);
-    }
-  } catch {
-    address.searchParams.set(PARAMETER, kind);
-  }
-  history.replaceState(null, '', address);
+    else sessionStorage.removeItem(KEY);
+    isSet = true;
+  } catch {}
+  if (!once || !isSet) write(KEY, kind);
+  setAddress(address);
   location.reload();
 }
 
 /** The wood of the board, see board/designs.js. */
 export function chosenDesign() {
-  try {
-    const id = localStorage.getItem(DESIGN);
-    return Object.hasOwn(DESIGNS, id) ? id : FIRST_DESIGN;
-  } catch {
-    return FIRST_DESIGN;
-  }
+  const id = read(DESIGN);
+  return Object.hasOwn(DESIGNS, id) ? id : FIRST_DESIGN;
 }
-export function rememberDesign(id) {
-  try {
-    localStorage.setItem(DESIGN, id);
-  } catch {}
+export const rememberDesign = (id) => write(DESIGN, id);
+
+/** True the first time only: nobody wants to read on every visit that 3D does not work here. */
+export function isNews(reason) {
+  const isNew = read(TOLD) !== reason;
+  if (isNew) write(TOLD, reason);
+  return isNew;
 }
 
 /** @returns {Promise<{board, reason}>} reason: why it is 2D although 3D was wanted, otherwise null */

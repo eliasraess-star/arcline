@@ -1,5 +1,5 @@
 /**
- * Refreshes public/journey.json, the rating shown under «Road to 1300 Elo»:  npm run journey
+ * Refreshes public/journey.json, the rating shown under «Road to 1300 Elo»:  node tools/fetch-journey.js
  *
  * The publishing workflow runs it before the build, twice a day. So visitors never contact
  * Chess.com, and the build itself needs no network. If Chess.com does not answer, the last known

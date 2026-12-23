@@ -2,7 +2,7 @@
 
 Thank you for looking around. Mistakes, ideas and corrections are welcome.
 
-**Something is wrong or missing?** [Open an issue](https://github.com/eliasraess-star/arcline/issues/new/choose). The link of the position helps a lot: the button _Share_ copies it.
+**Something is wrong or missing?** [Open an issue](https://github.com/eliasraess-star/arcline/issues/new/choose). The link of the position helps a lot: open _Share_ and choose _Link_.
 
 **You want to change something yourself?** For anything larger than a small fix, please open an issue first, so nobody works for nothing.
 

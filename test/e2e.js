@@ -1,17 +1,21 @@
 /**
  * Uses the built site like a person would:  npm run build && node test/e2e.js [part]
- * Parts: [start|clicks|phone|flat|castling|promotion|mate|keys|hurry|settings|lost|ceiling|menu|picks|search|game|links|problems|rating|opponent|single]
+ * Parts: [start|clicks|phone|flat|castling|promotion|mate|keys|hurry|settings|lost|ceiling|menu|picks|search|game|links|problems|rating|opponent|meanwhile|onlooker|picture|address|blocked|newcomer|single]
  */
 import assert from 'node:assert/strict';
 import { createApp } from './app.js';
 import { open } from './browser.js';
+import * as address from './parts/address.js';
 import * as games from './parts/games.js';
+import * as meanwhile from './parts/meanwhile.js';
 import * as play from './parts/play.js';
 import * as thinking from './parts/thinking.js';
 
 const PARTS = {
   ...play,
   ...games,
+  ...meanwhile,
+  ...address,
   ...thinking,
   single: thinking.rating, // the same in the single file, opened like by a double click
 };
@@ -19,6 +23,7 @@ const OPTIONS = {
   phone: { width: 390, height: 844, mobile: true },
   flat: { three: false, width: 1200, height: 800 },
   clicks: { width: 1200, height: 800 },
+  newcomer: { three: false, intro: true },
   single: { file: true },
 };
 

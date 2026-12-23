@@ -11,8 +11,6 @@ const PAUSE = 260; // ms between the moves of a line from the menu
 const QUICK = 170; // ms per move when stepping through several
 const DOUBLE_CLICK = 520; // Windows counts up to 500 ms as a double click
 
-const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-
 /**
  * @param {object} parts
  * @param parts.board    from board3d.js or board2d.js
@@ -48,9 +46,33 @@ export function createGame({ board, sound, reduced, on }) {
     return turn;
   }
 
-  /** Runs a sequence with the controls locked. Resolves to false when something else is running. */
-  async function run(job) {
-    if (state.busy) return false;
+  // A sequence can be asked to come to its end at once, because somebody has opened something else
+  let running = null;
+  let hurry = false;
+  let endPause = () => {};
+  const wait = (ms) =>
+    new Promise((done) => {
+      endPause = done;
+      setTimeout(done, ms);
+    });
+  async function finish() {
+    if (!state.busy) return;
+    hurry = true;
+    endPause();
+    pieces.settle();
+    await running;
+  }
+
+  /**
+   * Runs a sequence with the controls locked. Resolves to false when something else is running, or
+   * when it was cut short by finish().
+   */
+  function run(job) {
+    if (state.busy) return Promise.resolve(false);
+    running = sequence(job);
+    return running;
+  }
+  async function sequence(job) {
     begin();
     state.busy = true;
     on.busy(true);
@@ -59,15 +81,16 @@ export function createGame({ board, sound, reduced, on }) {
     } catch (error) {
       console.error(error);
       load(state.line, state.ply);
-    } finally {
-      state.busy = false;
-      on.busy(false);
-      scene.poke();
-      on.card();
-      on.show();
-      on.save();
     }
-    return true;
+    const undisturbed = !hurry;
+    hurry = false;
+    state.busy = false;
+    on.busy(false);
+    scene.poke();
+    on.card();
+    on.show();
+    on.save();
+    return undisturbed;
   }
 
   /** Makes a single change. Resolves to true if nothing else happened in the meantime. */
@@ -91,7 +114,8 @@ export function createGame({ board, sound, reduced, on }) {
     return mine === turn;
   }
 
-  const timing = (ms) => (ms === undefined ? {} : { ms });
+  const timing = (ms) => (hurry ? { ms: 0 } : ms === undefined ? {} : { ms });
+  const knock = (...sounds) => hurry || sound.move(...sounds);
 
   function forward(san, ms) {
     const { game, line, ply } = state;
@@ -103,7 +127,7 @@ export function createGame({ board, sound, reduced, on }) {
     }
     state.ply++;
     const check = game.in_checkmate() ? 'mate' : game.in_check() ? 'check' : '';
-    return pieces.move(move, { ...timing(ms), onLand: () => sound.move(move, check) });
+    return pieces.move(move, { ...timing(ms), onLand: () => knock(move, check) });
   }
 
   async function backward(ms) {
@@ -114,7 +138,7 @@ export function createGame({ board, sound, reduced, on }) {
       state.line = state.fork.line;
       state.fork = null;
     }
-    await pieces.unmove(move, { ...timing(ms), onLand: () => sound.move(move, '', true) });
+    await pieces.unmove(move, { ...timing(ms), onLand: () => knock(move, '', true) });
   }
 
   /** Sets a position at once. Throws when a move is illegal and leaves everything as it was. */
@@ -136,9 +160,9 @@ export function createGame({ board, sound, reduced, on }) {
       load([]);
       on.card();
       for (const san of moves) {
-        if (!reduced) await wait(pause);
+        if (!reduced && !hurry) await wait(pause);
         await forward(san, ms);
-        on.card();
+        if (!hurry) on.card();
       }
     });
   }
@@ -148,6 +172,8 @@ export function createGame({ board, sound, reduced, on }) {
     load,
     begin,
     run,
+    /** Brings a running sequence to its end at once. Resolves when the controls are free. */
+    finish,
     get turn() {
       return turn;
     },
