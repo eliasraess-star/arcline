@@ -1,7 +1,7 @@
 /**
  * Counts how often every move of the opening map is really played and writes data/popularity.json.
  *
- *   node tools/build-popularity.js count 2026-11 1000000 counts.json
+ *   node tools/build-popularity.js count 2026-11 1500000 counts.json
  *   node tools/build-popularity.js pack counts.json
  *
  * `count` takes games from many places of one month of the open Lichess database until enough of
