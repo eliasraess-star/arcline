@@ -79,6 +79,9 @@ jobs:
           key: ${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
       - name: Install the browser
         run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
+      - name: Install what Firefox needs to draw in 3D without a graphics card
+        if: matrix.browser == 'firefox'
+        run: sudo apt-get install --yes --no-install-recommends libegl1 libgl1 libgl1-mesa-dri libgles2
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: github-pages

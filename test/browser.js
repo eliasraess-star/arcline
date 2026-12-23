@@ -30,6 +30,7 @@ export function launch(kind = process.env.BROWSER || 'chromium') {
   return playwright[kind].launch({
     executablePath: process.env.CHROMIUM || undefined,
     args: kind === 'chromium' ? CHROMIUM : [],
+    firefoxUserPrefs: kind === 'firefox' ? { 'webgl.force-enabled': true } : undefined,
   });
 }
 
