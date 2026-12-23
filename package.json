@@ -1,0 +1,14 @@
+{
+  "name": "arcline",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "description": "Chess openings as glowing paths on a wooden board.",
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node test/all.js",
+    "start": "node tools/serve.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
