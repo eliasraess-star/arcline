@@ -20,13 +20,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
-import { buildWorker } from './build-worker.js';
+import { TARGET, buildWorker } from './build-worker.js';
 import { favicon } from './logo-tile.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const SITE = 'https://eliasraess-star.github.io/arcline/'; // only for link previews
-const TARGET = ['chrome93', 'firefox98', 'safari15.4']; // the versions the README promises
 const ENGINE = 'engine-19.0.2';
 
 const file = (name) => path.join(ROOT, name);

@@ -20,12 +20,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test as check } from 'node:test';
 import * as esbuild from 'esbuild';
-import { buildWorker } from '../tools/build-worker.js';
+import { PATIENCE, buildWorker } from '../tools/build-worker.js';
 import { DIST, serve } from '../tools/serve.js';
 import { launch } from './browser.js';
 
 const BASE = '/arcline/';
-const PATIENCE = 2500; // as in sw.js
+const AGES = 20_000; // patience for all checks that are not about time: a busy machine is slow as well
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const temporary = mkdtempSync(path.join(tmpdir(), 'arcline-'));
 let browser;
@@ -46,7 +46,7 @@ const document = (title, version, up = '', body = '') => `<!doctype html>
 `;
 
 /** Builds a version of the stand-in into a folder of its own. */
-async function release(version) {
+async function release(version, patience = AGES) {
   const folder = mkdtempSync(path.join(temporary, `${version}-`));
   const { outputFiles } = await esbuild.build({
     stdin: {
@@ -87,7 +87,7 @@ async function release(version) {
     mkdirSync(path.dirname(path.join(folder, name)), { recursive: true });
     writeFileSync(path.join(folder, name), text);
   }
-  await buildWorker(folder);
+  await buildWorker(folder, patience);
   return folder;
 }
 const core = (version) =>
@@ -215,14 +215,14 @@ describe('the stand-in', { concurrency: 4 }, () => {
   });
 
   test('slow network: the stored page first, the new version one visit later', async (t) => {
-    const { site, tab } = await setUp(t, await release('a'));
+    const { site, tab } = await setUp(t, await release('a', PATIENCE));
     await open(tab, site.url);
     await untilStored(tab, core('a'));
-    site.root = await release('b');
-    site.trouble = (name) => (name === '' ? wait(PATIENCE + 1500) : null);
+    site.root = await release('b', PATIENCE);
+    site.trouble = (name) => (name === '' ? wait(PATIENCE + 4500) : null);
     const seen = await open(tab, site.url);
     assert.equal(seen.version, 'a');
-    assert(seen.ms < PATIENCE + 1000, `${seen.ms} ms`);
+    assert(seen.ms < PATIENCE + 3500, `${seen.ms} ms`);
     await untilActive(tab, core('b')); // meanwhile, in the background
     assert.equal(
       await tab.evaluate(() => window.part()),

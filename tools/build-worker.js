@@ -7,6 +7,11 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 
+/** The oldest browsers the README promises. */
+export const TARGET = ['chrome93', 'firefox98', 'safari15.4'];
+/** ms the page waits for the network when there is a stored one. */
+export const PATIENCE = 2500;
+
 const SOURCE = path.resolve(import.meta.dirname, '../src/app/sw.js');
 /** Not for offline use: the single-file version, link previews, what only robots read, and what changes by itself. */
 const LEAVE_OUT =
@@ -14,8 +19,11 @@ const LEAVE_OUT =
 /** Stored on the first visit: the start page and what it is made of. Everything else follows when it is used. */
 const CORE = /^(index\.html|404\.html|manifest\.webmanifest|assets\/[^/]+)$/;
 
-/** @param {string} dist the finished site */
-export async function buildWorker(dist) {
+/**
+ * @param {string} dist the finished site
+ * @param {number} [patience]
+ */
+export async function buildWorker(dist, patience = PATIENCE) {
   const names = readdirSync(dist, { recursive: true })
     .map((name) => name.split(path.sep).join('/'))
     .filter((name) => !LEAVE_OUT.test(name) && statSync(path.join(dist, name)).isFile())
@@ -29,9 +37,10 @@ export async function buildWorker(dist) {
     bundle: true,
     minify: true,
     write: false,
-    target: ['chrome89', 'firefox89', 'safari15'],
+    target: TARGET,
     logLevel: 'warning',
     define: {
+      __PATIENCE__: String(patience),
       __FILES__: JSON.stringify(Object.fromEntries(files)),
       __CORE__: JSON.stringify(names.filter((name) => CORE.test(name))),
     },

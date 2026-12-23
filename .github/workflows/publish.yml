@@ -4,7 +4,7 @@ name: Check and publish
 
 on:
   push:
-    branches: [main]
+    branches: [main, next] # next is checked the same way, but not published
   pull_request:
   workflow_dispatch:
   schedule:

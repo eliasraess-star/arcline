@@ -1,4 +1,4 @@
-/* global __FILES__, __CORE__ */
+/* global __FILES__, __CORE__, __PATIENCE__ */
 /**
  * Service worker: offline use, without ever holding on to an old version.
  *
@@ -17,7 +17,7 @@
  */
 const SCOPE = self.registration.scope;
 const CACHE = `arcline 2 ${SCOPE}`; // other projects share the origin, so the folder is part of the name
-const PATIENCE = 2500; // ms to wait for the network when there is a stored page
+const PATIENCE = __PATIENCE__; // ms to wait for the network when there is a stored page
 const SILENCE = 5000; // ms after which a window that does not answer counts as old
 const FILES = new Map(Object.entries(__FILES__));
 const CORE = __CORE__;
