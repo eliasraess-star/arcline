@@ -59,7 +59,19 @@ export function createApp(page) {
       await app.click(move.slice(0, 2), options);
       await app.click(move.slice(2, 4), options);
       if (move[4]) await page.click(`.promotion [aria-label="${PIECES[move[4]]}"]`);
-      await page.waitForFunction((n) => Arcline.app.state.ply === n, ply + 1, { timeout: 15000 });
+      try {
+        await page.waitForFunction((n) => Arcline.app.state.ply === n, ply + 1, { timeout: 15000 });
+      } catch {
+        const { line } = await app.state();
+        const there = await evaluate(
+          (name) => {
+            const { x, y } = Arcline.app.board.where(name);
+            return document.elementFromPoint(x, y)?.outerHTML.slice(0, 120);
+          },
+          move.slice(2, 4),
+        );
+        assert.fail(`${move} did not count after ${line.join(' ')}. On the square: ${there}`);
+      }
     },
     paste: (text) =>
       evaluate((words) => {
