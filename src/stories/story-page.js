@@ -179,7 +179,7 @@ export function storyPage(story, next, site) {
   const cover = free.shift() || story.photos[0];
   const path = `stories/${story.slug}/`;
   const name = plain(story.name);
-  const description = plain(story.tagline);
+  const description = `${plain(story.tagline)} The story of the ${name}, and its famous games to play through on the board.`;
   const share = site.share(story);
 
   // Order matters: the source marks are numbered as the page is written
