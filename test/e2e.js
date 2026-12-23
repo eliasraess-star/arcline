@@ -1,6 +1,6 @@
 /**
  * Uses the built site like a person would:  npm run build && node test/e2e.js [part]
- * Parts: [start|clicks|phone|flat|castling|promotion|mate|keys|hurry|settings|lost|ceiling|menu|picks|search|game|links|problems|rating|opponent|meanwhile|onlooker|picture|address|blocked|newcomer|single]
+ * Parts: [start|clicks|phone|flat|labels|castling|promotion|mate|keys|hurry|settings|lost|ceiling|menu|picks|search|game|links|problems|rating|opponent|meanwhile|onlooker|picture|address|blocked|newcomer|single]
  */
 import assert from 'node:assert/strict';
 import { createApp } from './app.js';
@@ -23,6 +23,7 @@ const OPTIONS = {
   phone: { width: 390, height: 844, mobile: true },
   flat: { three: false, width: 1200, height: 800 },
   clicks: { width: 1200, height: 800 },
+  labels: { three: false },
   newcomer: { three: false, intro: true },
   single: { file: true },
 };

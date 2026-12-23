@@ -325,9 +325,11 @@ export function createSigns(stage, o) {
     },
     open,
     place,
+    /** At once and not with the next frame: the click on one of these squares may come before it. */
     keepFree(squares) {
       free = squares;
       refreshed = -1e9;
+      if (squares.length) place(performance.now(), 0);
     },
     setMax(count) {
       if (count === max) return;

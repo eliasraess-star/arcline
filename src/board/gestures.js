@@ -142,7 +142,8 @@ export function createGestures(canvas, o) {
     held = null;
     lastTap = { x, y, at: stale ? lastTap.at : now, changes: stale ? lastTap.changes : changes };
     if (stale) return;
-    if (!label) onTap(x, y);
+    // A label that has given way since the finger came down was not meant
+    if (!label || label.getAttribute('aria-hidden') === 'true') onTap(x, y);
     else if (label.isConnected) label.click();
   }
 

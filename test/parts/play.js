@@ -259,3 +259,34 @@ export async function lost(app, done) {
   assert.equal(kept, null, 'the next visit is flat as well');
   done('continues on the flat board');
 }
+
+/** Whoever picks up a piece and at once clicks its goal never hits a label that was still in the way. */
+export async function labels(app, done) {
+  let looked = 0;
+  for (const line of ['', 'e4', 'e4 e5 Nf3 Nc6', 'd4 d5 c4', 'e4 c5 Nf3 d6 d4', 'c4 e5 Nc3']) {
+    await app.load(line ? moves(line) : []);
+    await app.page.waitForFunction(() => document.querySelector('.sign:not(.is-hidden)'));
+    await app.page.waitForTimeout(500);
+    const covered = await app.evaluate(async () => {
+      const { board, state, S } = Arcline.app;
+      const found = [];
+      let count = 0;
+      const all = state.game.moves({ verbose: true });
+      for (const from of new Set(all.map((move) => move.from))) {
+        const { x, y } = board.where(from);
+        S.onTap(x, y); // no frame is drawn between this and the look at the goals
+        for (const { to } of all.filter((move) => move.from === from)) {
+          const goal = board.where(to);
+          count++;
+          if (document.elementFromPoint(goal.x, goal.y).closest('.sign')) found.push(from + to);
+        }
+        S.onTap(x, y);
+        for (let i = 0; i < 4; i++) await new Promise((next) => requestAnimationFrame(next));
+      }
+      return { found, count };
+    });
+    assert.deepEqual(covered.found, [], line);
+    looked += covered.count;
+  }
+  done('labels give way at once', `${looked} goals`);
+}
